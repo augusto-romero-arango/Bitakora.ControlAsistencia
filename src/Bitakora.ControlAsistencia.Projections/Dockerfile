@@ -3,7 +3,7 @@
 # asincronico de Marten. Sin bloque EXPOSE: el Container App corre sin ingress (MEF-ADR-0034
 # seccion 8) -- nadie le hace requests HTTP/TCP.
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS base
+FROM mcr.microsoft.com/dotnet/runtime:11.0 AS base
 WORKDIR /app
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
