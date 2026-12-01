@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Marten" Version="9.56.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     <!-- Issue #250: mismas versiones que ControlHoras (patron de referencia). Se usa el exporter,
          no el distro Azure.Monitor.OpenTelemetry.AspNetCore, porque este worker no es ASP.NET Core
          y no recibe requests. Ver ConfiguracionObservabilidadProjections. -->
