@@ -20,6 +20,10 @@ public class ComposicionContenedorTests
                 ["Api:Sedes:BaseUrl"] = "https://sedes.test/",
                 ["Api:Colaboradores:BaseUrl"] = "https://colaboradores.test/",
                 ["Api:ControlHoras:BaseUrl"] = "https://controlhoras.test/",
+                ["Api:Programacion:FunctionKey"] = "llave-programacion",
+                ["Api:Sedes:FunctionKey"] = "llave-sedes",
+                ["Api:Colaboradores:FunctionKey"] = "llave-colaboradores",
+                ["Api:ControlHoras:FunctionKey"] = "llave-control-horas",
             })
             .Build();
 
