@@ -94,7 +94,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # Duplica a proposito el warmup version+ready de smoke-tests-dominio.yml (MEF-ADR-0018,
       # Rule of Three: esta es la segunda aparicion; con un unico servidor MCP en el BC,
