@@ -104,6 +104,6 @@ jobs:
 
       - name: Comentar cobertura en el PR
         if: github.event_name == 'pull_request' && steps.impact.outputs.only_docs == 'false'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           path: coverage/report/SummaryGithub.md
