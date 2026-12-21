@@ -53,7 +53,7 @@ provider "azurerm" {
   #
   # Lista canonica de los trece namespaces del marco (MEF-ADR-0021, issue #439).
   # Antes solo se declaraba Microsoft.App: los otros doce venian por el
-  # auto-registro implicito del modo "legacy" de v4, que el pin "~> 5.0" de este
+  # auto-registro implicito del modo "legacy" de v4, que el pin 5.x de este
   # entorno ya no provee (default "none"). Sin declararlos, el primer apply que
   # cree un recurso de un namespace no registrado falla con
   # 409 MissingSubscriptionRegistration.
