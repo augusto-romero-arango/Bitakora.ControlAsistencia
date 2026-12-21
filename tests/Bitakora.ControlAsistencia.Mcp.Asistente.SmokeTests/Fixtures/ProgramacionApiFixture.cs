@@ -8,6 +8,7 @@ namespace Bitakora.ControlAsistencia.Mcp.Asistente.SmokeTests.Fixtures;
 // Identidad__OrganizationMembershipIdInterino = om-smoke).
 public class ProgramacionApiFixture : IAsyncLifetime
 {
+    private const string HeaderFunctionKey = "x-functions-key";
     private const string HeaderTenantId = "X-Tenant-Id";
     private const string HeaderUserId = "X-User-Id";
     private const string HeaderOrganizationMembershipId = "X-Organization-Membership-Id";
@@ -30,7 +31,12 @@ public class ProgramacionApiFixture : IAsyncLifetime
             ?? throw new InvalidOperationException(
                 "Api:Programacion:BaseUrl no esta configurado. Usa appsettings.json, appsettings.local.json o la variable de entorno Api__Programacion__BaseUrl.");
 
+        var functionKey = configuration["Api:Programacion:FunctionKey"]
+            ?? throw new InvalidOperationException(
+                "Api:Programacion:FunctionKey no esta configurado. Usa appsettings.local.json o la variable de entorno Api__Programacion__FunctionKey.");
+
         Client = new HttpClient { BaseAddress = new Uri(baseUrl) };
+        Client.DefaultRequestHeaders.Add(HeaderFunctionKey, functionKey);
         Client.DefaultRequestHeaders.Add(HeaderTenantId, TenantId);
         Client.DefaultRequestHeaders.Add(HeaderUserId, UserId);
         Client.DefaultRequestHeaders.Add(HeaderOrganizationMembershipId, OrganizationMembershipId);

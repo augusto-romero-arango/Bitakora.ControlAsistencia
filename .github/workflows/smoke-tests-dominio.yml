@@ -34,6 +34,14 @@ on:
         required: false
       POSTGRES_CONNECTION_STRING:
         required: false
+      # Los tres del OIDC de MEF-ADR-0022: la host key no se versiona (MEF-ADR-0032 seccion 7),
+      # se obtiene en runtime con 'az functionapp keys list'.
+      AZURE_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_SUBSCRIPTION_ID:
+        required: true
 
 # Serializa las cuatro rutas que invocan este reusable (deploy-control-horas.yml,
 # deploy-programacion.yml, deploy-projections.yml -- issue #314 -- y la matrix de
@@ -89,6 +97,8 @@ jobs:
       # deploys ajenos del mismo commit': listan runs y jobs de OTROS workflows del repo, y
       # ningun default concede ese scope.
       actions: read
+      # Lo necesita azure/login (OIDC, MEF-ADR-0022) para listar las host keys.
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -473,9 +483,52 @@ jobs:
           echo "Timeout: health endpoint no respondio 200 en 120s"
           exit 1
 
+      - name: Azure Authentication
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # La host key default no se versiona ni vive como GitHub secret (doctrina del issue #509,
+      # MEF-ADR-0032 seccion 7): se lista en runtime y se enmascara ANTES de exportarla.
+      # Programacion se obtiene siempre: el smoke de ControlHoras la usa como arrange.
+      - name: Obtener las host keys
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          RESOURCE_GROUP: rg-controlasistencias-dev
+        run: |
+          app="${BASE_URL#https://}"
+          app="${app%%/*}"
+          app="${app%.azurewebsites.net}"
+
+          obtener_key() {
+            local key
+            key=$(az functionapp keys list \
+              --resource-group "$RESOURCE_GROUP" \
+              --name "$1" \
+              --query functionKeys.default -o tsv)
+            if [ -z "$key" ]; then
+              echo "::error::La app $1 no expone la host key default." >&2
+              return 1
+            fi
+            echo "::add-mask::$key"
+            printf '%s' "$key"
+          }
+
+          api_key=$(obtener_key "$app") || exit 1
+          echo "::add-mask::$api_key"
+          echo "API_FUNCTION_KEY=$api_key" >> "$GITHUB_ENV"
+
+          programacion_key=$(obtener_key func-asist-dev-programacion) || exit 1
+          echo "::add-mask::$programacion_key"
+          echo "PROGRAMACION_FUNCTION_KEY=$programacion_key" >> "$GITHUB_ENV"
+
       - name: Smoke tests
         env:
           Api__BaseUrl: ${{ inputs.base_url }}
+          Api__FunctionKey: ${{ env.API_FUNCTION_KEY }}
+          Programacion__FunctionKey: ${{ env.PROGRAMACION_FUNCTION_KEY }}
           ServiceBus__ConnectionString: ${{ secrets.SERVICEBUS_CONNECTION_STRING }}
           Postgres__ConnectionString: ${{ secrets.POSTGRES_CONNECTION_STRING }}
         run: dotnet test --project ${{ inputs.test_project }} --configuration Release

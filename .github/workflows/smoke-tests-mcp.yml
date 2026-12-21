@@ -191,8 +191,26 @@ jobs:
           echo "::add-mask::$key"
           echo "MCP_FUNCTIONS_KEY=$key" >> "$GITHUB_ENV"
 
+      # Atajo de arrange de ProgramacionApiFixture: HttpClient directo a Programacion con su host
+      # key default, obtenida en runtime y enmascarada antes de exportarla (MEF-ADR-0032 seccion 7).
+      - name: Obtener la host key de Programacion
+        env:
+          RESOURCE_GROUP: ${{ inputs.resource_group }}
+        run: |
+          key=$(az functionapp keys list \
+            --resource-group "$RESOURCE_GROUP" \
+            --name func-asist-dev-programacion \
+            --query functionKeys.default -o tsv)
+          if [ -z "$key" ]; then
+            echo "::error::func-asist-dev-programacion no expone la host key default."
+            exit 1
+          fi
+          echo "::add-mask::$key"
+          echo "PROGRAMACION_FUNCTION_KEY=$key" >> "$GITHUB_ENV"
+
       - name: Smoke tests
         env:
           Mcp__BaseUrl: ${{ inputs.base_url }}
           Mcp__FunctionsKey: ${{ env.MCP_FUNCTIONS_KEY }}
+          Api__Programacion__FunctionKey: ${{ env.PROGRAMACION_FUNCTION_KEY }}
         run: dotnet test --project ${{ inputs.test_project }} --configuration Release
