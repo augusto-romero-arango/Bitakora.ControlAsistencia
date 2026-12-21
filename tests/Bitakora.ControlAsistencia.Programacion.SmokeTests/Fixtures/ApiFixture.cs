@@ -13,6 +13,8 @@ public class ApiFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
+    public Uri BaseUrl { get; private set; } = null!;
+
     // Oraculo con que se compara la identidad que estampan el event store y el bus.
     public string OrganizationMembershipId { get; private set; } = null!;
 
@@ -48,6 +50,7 @@ public class ApiFixture : IAsyncLifetime
                 "Api:FunctionKey no esta configurado. Usa appsettings.local.json o la variable de entorno Api__FunctionKey.");
 
         _baseUrl = new Uri(baseUrl);
+        BaseUrl = _baseUrl;
         _identidad = IdentidadDePrueba.Desde(configuration);
         Client = CrearClienteParaTenant(_identidad.TenantId);
         OrganizationMembershipId = _identidad.OrganizationMembershipId;
