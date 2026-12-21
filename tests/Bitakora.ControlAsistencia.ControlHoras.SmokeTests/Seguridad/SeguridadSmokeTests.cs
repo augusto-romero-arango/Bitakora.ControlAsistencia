@@ -14,6 +14,7 @@ public class SeguridadSmokeTests(ApiFixture api)
         var ct = TestContext.Current.CancellationToken;
         using var clienteSinKey = new HttpClient { BaseAddress = api.BaseUrl };
 
+        // El host rechaza la request antes del handler: el colaborador y la fecha no necesitan existir.
         var response = await clienteSinKey.GetAsync("/api/control-horas/turnos-vigentes/COD-SMOKE/2026-04-09", ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);

@@ -28,16 +28,14 @@ public class NivelDeAutorizacionHttpTests
     [Fact]
     public void FunctionsHttpDeNegocio_ExigenLaHostKey_CuandoNoSonSondas()
     {
-        var triggers = TriggersHttp();
-
-        var negocio = triggers.Where(t => !EsSonda(t.Trigger)).ToList();
+        var negocio = TriggersHttp().Where(t => !EsSonda(t.Trigger)).ToList();
         negocio.Should().NotBeEmpty();
-        var anonimas = negocio
+        var sinNivelFunction = negocio
             .Where(t => t.Trigger.AuthLevel != AuthorizationLevel.Function)
             .Select(t => $"{t.Funcion} ({t.Trigger.AuthLevel})")
             .ToList();
 
-        anonimas.Should().BeEmpty();
+        sinNivelFunction.Should().BeEmpty();
     }
 
     [Fact]
