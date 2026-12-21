@@ -502,6 +502,8 @@ jobs:
           app="${app%%/*}"
           app="${app%.azurewebsites.net}"
 
+          # Su stdout es solo la key: se captura con $(...), asi que el add-mask lo emite quien
+          # la recibe. Un echo aqui la contaminaria y dejaria una linea con la key en claro.
           obtener_key() {
             local key
             key=$(az functionapp keys list \
@@ -512,7 +514,6 @@ jobs:
               echo "::error::La app $1 no expone la host key default." >&2
               return 1
             fi
-            echo "::add-mask::$key"
             printf '%s' "$key"
           }
 

@@ -9,7 +9,6 @@ public class ApiFixture : IAsyncLifetime
     private const string HeaderTenantId = "X-Tenant-Id";
     private const string HeaderUserId = "X-User-Id";
     private const string HeaderOrganizationMembershipId = "X-Organization-Membership-Id";
-
     private const string HeaderFunctionKey = "x-functions-key";
 
     public HttpClient Client { get; private set; } = null!;
