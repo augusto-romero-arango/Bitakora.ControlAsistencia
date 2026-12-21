@@ -19,7 +19,7 @@ public class FunctionEndpoint
 
     [Function("AsignarJornadaAPlantillaTurnos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "put",
+        [HttpTrigger(AuthorizationLevel.Function, "put",
             Route = "programacion/plantillas-turnos/{id}/jornada")]
         HttpRequest req,
         string id,
