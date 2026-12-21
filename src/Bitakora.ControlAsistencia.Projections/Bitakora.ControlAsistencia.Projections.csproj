@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>dotnet-Bitakora.ControlAsistencia.Projections-498765cd-85d1-44fe-bdb3-e683f2fa45e0</UserSecretsId>
@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Marten" Version="9.56.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
     <!-- Issue #250: mismas versiones que ControlHoras (patron de referencia). Se usa el exporter,
          no el distro Azure.Monitor.OpenTelemetry.AspNetCore, porque este worker no es ASP.NET Core
          y no recibe requests. Ver ConfiguracionObservabilidadProjections. -->
