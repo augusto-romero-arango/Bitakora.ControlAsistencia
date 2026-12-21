@@ -27,6 +27,10 @@ public class ProgramacionApiRutaTests
                 ["Api:Sedes:BaseUrl"] = "https://sedes.falso.local",
                 ["Api:Colaboradores:BaseUrl"] = "https://colaboradores.falso.local",
                 ["Api:ControlHoras:BaseUrl"] = "https://controlhoras.falso.local",
+                ["Api:Programacion:FunctionKey"] = "llave-programacion",
+                ["Api:Sedes:FunctionKey"] = "llave-sedes",
+                ["Api:Colaboradores:FunctionKey"] = "llave-colaboradores",
+                ["Api:ControlHoras:FunctionKey"] = "llave-control-horas",
                 ["Programacion:SolicitudEnFechas"] = valorSetting
             })
             .Build();
