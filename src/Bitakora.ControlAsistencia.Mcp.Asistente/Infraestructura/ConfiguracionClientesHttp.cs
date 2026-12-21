@@ -15,22 +15,38 @@ public static class ConfiguracionClientesHttp
     public static IServiceCollection ConfigurarClientesHttp(this IServiceCollection services, IConfiguration configuration)
     {
         var baseUrlProgramacion = LeerBaseUrl(configuration, "Programacion");
+        var llaveProgramacion = LeerLlave(configuration, "Programacion");
         services.AddHttpClient<ProgramacionApi>(c => c.BaseAddress = baseUrlProgramacion)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
+            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>()
+            .AddHttpMessageHandler(() => new LlaveDeFunctionHandler(llaveProgramacion));
 
         var baseUrlSedes = LeerBaseUrl(configuration, "Sedes");
+        var llaveSedes = LeerLlave(configuration, "Sedes");
         services.AddHttpClient<SedesApi>(c => c.BaseAddress = baseUrlSedes)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
+            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>()
+            .AddHttpMessageHandler(() => new LlaveDeFunctionHandler(llaveSedes));
 
         var baseUrlColaboradores = LeerBaseUrl(configuration, "Colaboradores");
+        var llaveColaboradores = LeerLlave(configuration, "Colaboradores");
         services.AddHttpClient<ColaboradoresApi>(c => c.BaseAddress = baseUrlColaboradores)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
+            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>()
+            .AddHttpMessageHandler(() => new LlaveDeFunctionHandler(llaveColaboradores));
 
         var baseUrlControlHoras = LeerBaseUrl(configuration, "ControlHoras");
+        var llaveControlHoras = LeerLlave(configuration, "ControlHoras");
         services.AddHttpClient<ControlHorasApi>(c => c.BaseAddress = baseUrlControlHoras)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
+            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>()
+            .AddHttpMessageHandler(() => new LlaveDeFunctionHandler(llaveControlHoras));
 
         return services;
+    }
+
+    private static string LeerLlave(IConfiguration configuration, string dominio)
+    {
+        var valor = configuration[$"Api:{dominio}:FunctionKey"];
+        return string.IsNullOrWhiteSpace(valor)
+            ? throw new InvalidOperationException($"Falta el app setting Api__{dominio}__FunctionKey")
+            : valor;
     }
 
     private static Uri LeerBaseUrl(IConfiguration configuration, string dominio)
