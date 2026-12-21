@@ -3,10 +3,10 @@
 # asincronico de Marten. Sin bloque EXPOSE: el Container App corre sin ingress (MEF-ADR-0034
 # seccion 8) -- nadie le hace requests HTTP/TCP.
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS base
+FROM mcr.microsoft.com/dotnet/runtime:11.0 AS base
 WORKDIR /app
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 # El worker referencia Bitakora.ControlAsistencia.ReadModels (Paso 1b, MEF-ADR-0034 seccion 5): copia tambien
 # su csproj ANTES de "COPY . ." para que 'dotnet restore' resuelva el ProjectReference y para
