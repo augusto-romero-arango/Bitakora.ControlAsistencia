@@ -12,7 +12,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function(nameof(CancelarProgramacion))]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/cancelaciones")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/cancelaciones")]
         HttpRequest req,
         CancellationToken ct)
     {

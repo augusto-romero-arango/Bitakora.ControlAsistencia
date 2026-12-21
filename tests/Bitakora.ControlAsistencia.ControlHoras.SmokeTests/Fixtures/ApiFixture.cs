@@ -13,6 +13,8 @@ public class ApiFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
+    public Uri BaseUrl { get; private set; } = null!;
+
     public async ValueTask InitializeAsync()
     {
         var configuration = new ConfigurationBuilder()
@@ -30,7 +32,8 @@ public class ApiFixture : IAsyncLifetime
             ?? throw new InvalidOperationException(
                 "Api:FunctionKey no esta configurado. Usa appsettings.local.json o la variable de entorno Api__FunctionKey.");
 
-        Client = new HttpClient { BaseAddress = new Uri(baseUrl) };
+        BaseUrl = new Uri(baseUrl);
+        Client = new HttpClient { BaseAddress = BaseUrl };
         Client.DefaultRequestHeaders.Add(HeaderFunctionKey, functionKey);
         var identidad = IdentidadDePrueba.Desde(configuration);
         Client.DefaultRequestHeaders.Add(HeaderTenantId, identidad.TenantId);
