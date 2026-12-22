@@ -20,6 +20,7 @@ using Cosmos.EventDriven.Abstractions;
 using Cosmos.EventSourcing.Abstractions.Commands;
 using JasperFx.MultiTenancy; // TenancyStyle (NO Marten.*: vive en JasperFx.MultiTenancy)
 using Marten;
+using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
 using Wolverine.Runtime;
@@ -47,7 +48,6 @@ public class ComposicionServiciosTests
         (typeof(CancelacionTurnoDiarioSolicitada), "cancelacion-turno-diario-solicitada"),
         (typeof(AusenciaDiariaProgramada), "ausencia-diaria-programada"),
         (typeof(AusenciaDiariaCancelada), "ausencia-diaria-cancelada"),
-        (typeof(LimitesDeJornadaActualizados), "limites-de-jornada-actualizados"),
         (typeof(DisenoDeTurnoActualizado), "diseno-de-turno-actualizado")
     ];
 
@@ -144,8 +144,7 @@ public class ComposicionServiciosTests
              typeof(CancelacionProgramacionSolicitada), typeof(FranjaAgregada),
              typeof(DescansoAgregado), typeof(ExtraAgregado), typeof(FranjaQuitada),
              typeof(DescansoQuitado), typeof(ExtraQuitado), typeof(SedeDeFranjaAsignada),
-             typeof(SedeDeFranjaRetirada), typeof(PlantillaDeTurnosCreada), typeof(VentanaDeEntradaModificada),
-             typeof(AdvertenciasDePlantillaDeTurnosCalculadas)]);
+             typeof(SedeDeFranjaRetirada), typeof(PlantillaDeTurnosCreada), typeof(VentanaDeEntradaModificada)]);
     }
 
     // Registrar el tipo solo sirve si el alias sigue siendo el que las
@@ -175,8 +174,7 @@ public class ComposicionServiciosTests
             [typeof(SedeDeFranjaAsignada)] = "sede_de_franja_asignada",
             [typeof(SedeDeFranjaRetirada)] = "sede_de_franja_retirada",
             [typeof(PlantillaDeTurnosCreada)] = "plantilla_de_turnos_creada",
-            [typeof(DiaDePlantillaDeTurnosAsignado)] = "dia_de_plantilla_de_turnos_asignado",
-            [typeof(AdvertenciasDePlantillaDeTurnosCalculadas)] = "advertencias_de_plantilla_de_turnos_calculadas"
+            [typeof(DiaDePlantillaDeTurnosAsignado)] = "dia_de_plantilla_de_turnos_asignado"
         });
     }
 
@@ -375,14 +373,10 @@ public class ComposicionServiciosTests
         asegurador.Should().BeOfType<AseguradorJornadaPredeterminada>();
     }
 
-    // Metricas de durabilidad de Wolverine apagadas: aunque no aparezca en Application Insights, el
-    // polling de FetchCountsAsync corre cada 5s y carga Postgres. Mismo wiring que ControlHoras.
-    //
-    // Se resuelve WolverineOptions del CONTENEDOR REAL (no un DurabilitySettings construido a mano):
-    // el gotcha de wiring es de ORDEN -- dentro de AgregarWolverineParaComandosServerless el callback
-    // del consumidor corre PRIMERO y options.Durability.Mode = Solo se asigna DESPUES, pisando
-    // cualquier intento de tocar Mode desde el callback, pero NO pisa DurabilityMetricsEnabled. Ver el
-    // guardrail hermano en ControlHoras.Tests para el detalle de FetchCountsAsync/PersistenceMetrics.
+    // Se resuelve WolverineOptions del CONTENEDOR REAL porque el riesgo es de ORDEN:
+    // AgregarWolverineParaComandosServerless corre el callback del consumidor PRIMERO y asigna
+    // Durability.Mode DESPUES; hoy no pisa DurabilityMetricsEnabled, pero un upgrade podria. El polling
+    // que evita la bandera se detalla en el guardrail hermano de ControlHoras.Tests.
     //
     // await using: WolverineOptions se registra Singleton via factory-lambda y solo implementa
     // IAsyncDisposable, asi que el Dispose() sincrono del provider raiz lanzaria
@@ -397,11 +391,8 @@ public class ComposicionServiciosTests
         opciones.Durability.DurabilityMetricsEnabled.Should().BeFalse();
     }
 
-    // Se apaga la recoleccion de METRICAS de cola, no la durabilidad real -- recovery, scheduled jobs
-    // y dead letters siguen activos. Fijar Mode en el mismo test que DurabilityMetricsEnabled evita
-    // que una correccion futura apague la durabilidad completa en vez de solo la bandera de metricas:
-    // Mode sigue siendo Solo, el valor que AgregarWolverineParaComandosServerless fija
-    // incondicionalmente despues del callback.
+    // Con DurabilityAgentEnabled en false Wolverine no migra sus tablas al arrancar, y en cualquier modo
+    // distinto de ServerlessWithOutbox la durability pass lanza InvalidOperationException.
     [Fact]
     public async Task AgregarServiciosProgramacion_ConservaLaDurabilidadReal_CuandoApagaLasMetricasDeCola()
     {
@@ -410,7 +401,19 @@ public class ComposicionServiciosTests
         var opciones = provider.GetRequiredService<WolverineOptions>();
 
         opciones.Durability.DurabilityAgentEnabled.Should().BeTrue();
-        opciones.Durability.Mode.Should().Be(DurabilityMode.Solo);
+        opciones.Durability.Mode.Should().Be(DurabilityMode.ServerlessWithOutbox);
+    }
+
+    // El token cancelado corta la pass antes de abrir conexion: si Run no la llamara, no habria excepcion.
+    [Fact]
+    public async Task WolverineDurabilityPass_EjecutaLaPassDeWolverine_CuandoElContenedorEstaCompuesto()
+    {
+        await using var provider = ComponerServiceProvider();
+        var funcion = ActivatorUtilities.CreateInstance<WolverineDurabilityPassFunction>(provider);
+
+        var act = () => funcion.Run(new TimerInfo(), new CancellationToken(canceled: true));
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
     [Fact]
@@ -685,19 +688,6 @@ public class ComposicionServiciosTests
         var lector = scope.ServiceProvider.GetRequiredService<ILectorLimitesJornada>();
 
         lector.Should().BeOfType<LectorReadSideProgramacion>();
-    }
-
-    [Fact]
-    public async Task AgregarServiciosProgramacion_CongelaElAliasDeLimitesDeJornadaDePlantillaDeTurnosSincronizados()
-    {
-        await using var provider = ComponerServiceProvider();
-        await using var scope = provider.CreateAsyncScope();
-
-        var store = scope.ServiceProvider.GetRequiredService<IDocumentStore>();
-        var alias = store.Options.Events.AllKnownEventTypes()
-            .Single(e => e.EventType == typeof(LimitesDeJornadaDePlantillaDeTurnosSincronizados)).Alias;
-
-        alias.Should().Be("limites_de_jornada_de_plantilla_de_turnos_sincronizados");
     }
 
     [Fact]

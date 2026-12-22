@@ -47,10 +47,16 @@ jobs:
     permissions:
       contents: read
       actions: read
+      # El reusable declara 'id-token: write' para azure/login; un llamado no puede exceder los
+      # permisos del invocador.
+      id-token: write
     uses: ./.github/workflows/smoke-tests-dominio.yml
     with:
       base_url: ${{ matrix.base_url }}
       test_project: ${{ matrix.test_project }}
     secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       SERVICEBUS_CONNECTION_STRING: ${{ secrets.SERVICEBUS_CONNECTION_STRING }}
       POSTGRES_CONNECTION_STRING: ${{ secrets.POSTGRES_CONNECTION_STRING }}
