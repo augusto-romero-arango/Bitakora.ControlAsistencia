@@ -32,9 +32,7 @@ jobs:
         if: steps.impact.outputs.only_docs == 'false'
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: '11.0.x'
 
       - name: Restore
         if: steps.impact.outputs.only_docs == 'false'
@@ -104,6 +102,6 @@ jobs:
 
       - name: Comentar cobertura en el PR
         if: github.event_name == 'pull_request' && steps.impact.outputs.only_docs == 'false'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           path: coverage/report/SummaryGithub.md
