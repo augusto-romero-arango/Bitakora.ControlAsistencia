@@ -24,6 +24,7 @@ updates:
           - "Microsoft.Azure.Functions.*"
           - "Microsoft.Azure.WebJobs.*"
           - "Microsoft.NET.Sdk.Functions"
+          - "Azure.Functions.Sdk"
       opentelemetry:
         patterns:
           - "OpenTelemetry*"

@@ -16,7 +16,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
     [Function("AprobarDia")]
     public async Task<IActionResult> Run(
         [HttpTrigger(
-            AuthorizationLevel.Anonymous,
+            AuthorizationLevel.Function,
             "post",
             Route = "control-horas/depuraciones/{codigoColaborador}/{fecha}:aprobar")]
         HttpRequest req,

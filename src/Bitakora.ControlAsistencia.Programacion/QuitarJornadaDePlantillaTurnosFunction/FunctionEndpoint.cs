@@ -14,7 +14,7 @@ public class FunctionEndpoint
 
     [Function("QuitarJornadaDePlantillaTurnos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "delete",
+        [HttpTrigger(AuthorizationLevel.Function, "delete",
             Route = "programacion/plantillas-turnos/{id}/jornada")]
         HttpRequest req,
         string id,
