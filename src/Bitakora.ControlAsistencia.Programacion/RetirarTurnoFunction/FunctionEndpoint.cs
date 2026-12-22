@@ -10,7 +10,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
 {
     [Function("RetirarTurno")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "programacion/turnos/{id}")]
+        [HttpTrigger(AuthorizationLevel.Function, "delete", Route = "programacion/turnos/{id}")]
         HttpRequest req,
         string id,
         CancellationToken ct)

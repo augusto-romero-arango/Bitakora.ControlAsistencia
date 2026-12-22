@@ -14,7 +14,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
     [Function("AnularTerminacion")]
     public async Task<IActionResult> Run(
         [HttpTrigger(
-            AuthorizationLevel.Anonymous,
+            AuthorizationLevel.Function,
             "post",
             Route = "colaboradores/{id}/vinculaciones/{codigo}:anular-terminacion")]
         HttpRequest req,

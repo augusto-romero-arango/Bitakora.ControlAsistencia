@@ -98,7 +98,7 @@ class PolicyTests(unittest.TestCase):
         self.assertNotIn("paths-ignore:", text)
         self.assertNotIn("pull_request_target:", text)
         self.assertIn("run: python3 scripts/ci_pr_impact.py", text)
-        for name in ("Setup .NET 10", "Restore", "Build", "Instalar dotnet-coverage",
+        for name in ("Setup .NET", "Restore", "Build", "Instalar dotnet-coverage",
                      "Instrumentar assemblies (cobertura estatica)", "Test con cobertura",
                      "Generar reporte de cobertura", "Publicar resumen en Job Summary",
                      "Comentar cobertura en el PR"):
