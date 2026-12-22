@@ -190,9 +190,8 @@ public class ComposicionServiciosTests
         opciones.Durability.DurabilityMetricsEnabled.Should().BeFalse();
     }
 
-    // Solo se apagan las METRICAS de cola: recovery, scheduled jobs y dead letters (mismo
-    // DurabilityAgent) siguen activos. Mode sigue en Solo, que AgregarWolverineParaComandosServerless
-    // fija DESPUES del callback del consumidor.
+    // Se apagan las metricas de cola, no la durabilidad: el outbox serverless la necesita para que la
+    // durability pass reenvie lo que Service Bus rechazo.
     [Fact]
     public async Task AgregarServiciosSedes_ConservaLaDurabilidadReal_CuandoApagaLasMetricasDeCola()
     {
@@ -201,7 +200,7 @@ public class ComposicionServiciosTests
         var opciones = provider.GetRequiredService<WolverineOptions>();
 
         opciones.Durability.DurabilityAgentEnabled.Should().BeTrue();
-        opciones.Durability.Mode.Should().Be(DurabilityMode.Solo);
+        opciones.Durability.Mode.Should().Be(DurabilityMode.ServerlessWithOutbox);
     }
 
     // ReadyCheck depende de IEventStoreReadinessProbe.
