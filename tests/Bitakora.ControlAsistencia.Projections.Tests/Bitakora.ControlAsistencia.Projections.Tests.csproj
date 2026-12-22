@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -14,7 +14,7 @@
     <!-- Issue #517: InMemoryExporter para el guardrail de supresion selectiva de metricas OTel
          (patron del issue hermano #515, OpenTelemetry.Exporter.InMemory 1.16.0 en
          ControlHoras.Tests), sin red ni Azure Monitor real. -->
-    <PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="1.22.0" />
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.*" />
   </ItemGroup>
 

@@ -12,7 +12,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
 {
     [Function("RetirarEtiqueta")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "colaboradores/{id}/etiquetas/{categoria}")]
+        [HttpTrigger(AuthorizationLevel.Function, "delete", Route = "colaboradores/{id}/etiquetas/{categoria}")]
         HttpRequest req,
         string id,
         string categoria,

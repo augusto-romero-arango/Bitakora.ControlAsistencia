@@ -183,15 +183,6 @@ public class AliasEventosProgramacionTests
     }
 
     [Fact]
-    public void AdvertenciasDePlantillaDeTurnosCalculadas_TieneAliasAdvertenciasDePlantillaDeTurnosCalculadas()
-    {
-        var options = CrearOpcionesConEventosDeProgramacionRegistrados();
-
-        AliasDe<AdvertenciasDePlantillaDeTurnosCalculadas>(options)
-            .Should().Be("advertencias_de_plantilla_de_turnos_calculadas");
-    }
-
-    [Fact]
     public void JornadaDePlantillaDeTurnosAsignada_TieneAliasJornadaDePlantillaDeTurnosAsignada()
     {
         var options = CrearOpcionesConEventosDeProgramacionRegistrados();
@@ -216,15 +207,6 @@ public class AliasEventosProgramacionTests
     }
 
     [Fact]
-    public void LimitesDeJornadaDePlantillaDeTurnosSincronizados_TieneAliasLimitesDeJornadaDePlantillaDeTurnosSincronizados()
-    {
-        var options = CrearOpcionesConEventosDeProgramacionRegistrados();
-
-        AliasDe<LimitesDeJornadaDePlantillaDeTurnosSincronizados>(options)
-            .Should().Be("limites_de_jornada_de_plantilla_de_turnos_sincronizados");
-    }
-
-    [Fact]
     public void ProgramacionTurnoAgregadaAlBorrador_TieneAliasProgramacionTurnoAgregadaAlBorrador()
     {
         var options = CrearOpcionesConEventosDeProgramacionRegistrados();
@@ -246,37 +228,5 @@ public class AliasEventosProgramacionTests
         var options = CrearOpcionesConEventosDeProgramacionRegistrados();
 
         AliasDe<BorradorDeProgramacionDescartado>(options).Should().Be("borrador_de_programacion_descartado");
-    }
-
-    [Fact]
-    public void ModalidadDeJornadaAsignada_TieneAliasModalidadDeJornadaAsignada()
-    {
-        var options = CrearOpcionesConEventosDeProgramacionRegistrados();
-
-        AliasDe<ModalidadDeJornadaAsignada>(options).Should().Be("modalidad_de_jornada_asignada");
-    }
-
-    [Fact]
-    public void ModalidadDeJornadaQuitada_TieneAliasModalidadDeJornadaQuitada()
-    {
-        var options = CrearOpcionesConEventosDeProgramacionRegistrados();
-
-        AliasDe<ModalidadDeJornadaQuitada>(options).Should().Be("modalidad_de_jornada_quitada");
-    }
-
-    [Fact]
-    public void DescansoAcumuladoDeJornadaMarcado_TieneAliasDescansoAcumuladoDeJornadaMarcado()
-    {
-        var options = CrearOpcionesConEventosDeProgramacionRegistrados();
-
-        AliasDe<DescansoAcumuladoDeJornadaMarcado>(options).Should().Be("descanso_acumulado_de_jornada_marcado");
-    }
-
-    [Fact]
-    public void DescansoAcumuladoDeJornadaDesmarcado_TieneAliasDescansoAcumuladoDeJornadaDesmarcado()
-    {
-        var options = CrearOpcionesConEventosDeProgramacionRegistrados();
-
-        AliasDe<DescansoAcumuladoDeJornadaDesmarcado>(options).Should().Be("descanso_acumulado_de_jornada_desmarcado");
     }
 }

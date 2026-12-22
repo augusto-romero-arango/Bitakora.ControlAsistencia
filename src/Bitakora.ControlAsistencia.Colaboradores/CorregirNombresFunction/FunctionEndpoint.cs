@@ -11,7 +11,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("CorregirNombres")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "colaboradores/{id}/nombres")]
+        [HttpTrigger(AuthorizationLevel.Function, "put", Route = "colaboradores/{id}/nombres")]
         HttpRequest req,
         string id,
         CancellationToken ct)
