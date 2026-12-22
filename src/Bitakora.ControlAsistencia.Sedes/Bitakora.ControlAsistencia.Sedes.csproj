@@ -14,11 +14,12 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.1.1" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.OpenTelemetry" Version="1.2.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.ServiceBus" Version="5.*" />
-    <PackageReference Include="Cosmos.EventDriven.Abstractions" Version="3.4.0" />
-    <PackageReference Include="Cosmos.EventDriven.CritterStack" Version="3.4.0" />
-    <PackageReference Include="Cosmos.EventDriven.CritterStack.AzureServiceBus" Version="3.4.0" />
-    <PackageReference Include="Cosmos.EventSourcing.Abstractions" Version="3.4.0" />
-    <PackageReference Include="Cosmos.EventSourcing.CritterStack" Version="3.4.0" />
+    <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
+    <PackageReference Include="Cosmos.EventDriven.Abstractions" Version="5.1.1" />
+    <PackageReference Include="Cosmos.EventDriven.CritterStack" Version="5.1.1" />
+    <PackageReference Include="Cosmos.EventDriven.CritterStack.AzureServiceBus" Version="5.1.1" />
+    <PackageReference Include="Cosmos.EventSourcing.Abstractions" Version="5.1.1" />
+    <PackageReference Include="Cosmos.EventSourcing.CritterStack" Version="5.1.1" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.*" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
   </ItemGroup>
