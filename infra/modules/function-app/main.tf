@@ -86,7 +86,9 @@ resource "azurerm_linux_function_app" "this" {
     always_on = var.always_on
 
     application_stack {
-      dotnet_version              = "10.0"
+      # Debe coincidir con el TargetFramework de src/: se publica framework-dependent
+      # (CA-ADR-0020) y con otra version el worker no arranca.
+      dotnet_version              = "11.0"
       use_dotnet_isolated_runtime = true
     }
 
@@ -115,8 +117,7 @@ resource "azurerm_linux_function_app" "this" {
   # plataforma reutiliza al especializar el sitio; ademas la plataforma la fija
   # sola cuando aplica (Azure/azure-functions-host#10445, kshyju, 2024-09-04:
   # "This app setting entry is automatically set by the platform now. So, no
-  # user action needed."). Se retiro en el issue #677 tras copiarse sin fuente
-  # propia de otro repo (commit 382e67c).
+  # user action needed.").
   app_settings = merge(
     {
       FUNCTIONS_WORKER_RUNTIME = "dotnet-isolated"

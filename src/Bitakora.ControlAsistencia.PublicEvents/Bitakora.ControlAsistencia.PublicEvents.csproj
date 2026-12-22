@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -15,7 +15,7 @@
        vivo como la isla donde nace el primer evento que salga del bounded context
        (MEF-ADR-0039 decision 2), con el paquete que expone IPublicEvent ya en su sitio. -->
   <ItemGroup>
-    <PackageReference Include="Cosmos.EventDriven.Abstractions" Version="3.4.0" />
+    <PackageReference Include="Cosmos.EventDriven.Abstractions" Version="5.1.1" />
   </ItemGroup>
 
 </Project>
