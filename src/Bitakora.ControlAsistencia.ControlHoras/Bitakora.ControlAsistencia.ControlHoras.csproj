@@ -21,7 +21,7 @@
     <PackageReference Include="Cosmos.EventSourcing.Abstractions" Version="5.1.1" />
     <PackageReference Include="Cosmos.EventSourcing.CritterStack" Version="5.1.1" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.*" />
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
   </ItemGroup>
 
   <ItemGroup>

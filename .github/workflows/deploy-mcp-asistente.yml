@@ -12,7 +12,7 @@ on:
       #
       # global.json (issue #454 del harness): quien lo lee NO es actions/setup-dotnet -- los
       # jobs de abajo le pasan 'dotnet-version' explicito, no 'global-json-file', asi que la
-      # action solo instala los SDK de los canales pedidos. Lo leen el muxer del CLI y el resolver
+      # action solo instala el SDK del canal pedido. Lo leen el muxer del CLI y el resolver
       # de SDK de MSBuild al correr 'dotnet restore/build', y por eso su 'version' +
       # 'rollForward' deciden con cual de los SDK instalados se compila este proyecto. El modo
       # de fallo no es rotura -- eso lo atrapa el CI del PR antes del merge -- sino staleness
@@ -137,9 +137,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: '11.0.x'
 
       - name: Restore
         run: dotnet restore ControlAsistencias.slnx
@@ -182,9 +180,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: '11.0.x'
 
       - name: Restore
         run: dotnet restore src/Bitakora.ControlAsistencia.Mcp.Asistente/ -r linux-x64
