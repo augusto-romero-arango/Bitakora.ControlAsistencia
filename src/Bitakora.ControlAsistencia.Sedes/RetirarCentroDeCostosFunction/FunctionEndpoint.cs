@@ -13,7 +13,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
 {
     [Function("RetirarCentroDeCostos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "sedes/{codigo}/centro-de-costos")]
+        [HttpTrigger(AuthorizationLevel.Function, "delete", Route = "sedes/{codigo}/centro-de-costos")]
         HttpRequest req,
         string codigo,
         CancellationToken ct)

@@ -1,6 +1,5 @@
 using System.Reflection;
 using AwesomeAssertions;
-using Bitakora.ControlAsistencia.Mcp.Asistente.ConsultarAdvertenciasProgramacion;
 using Bitakora.ControlAsistencia.Mcp.Asistente.Infraestructura;
 using Bitakora.ControlAsistencia.Mcp.Asistente.SolicitarProgramacionTurno;
 using Microsoft.Azure.Functions.Worker;
@@ -21,6 +20,10 @@ public class ComposicionContenedorTests
                 ["Api:Sedes:BaseUrl"] = "https://sedes.test/",
                 ["Api:Colaboradores:BaseUrl"] = "https://colaboradores.test/",
                 ["Api:ControlHoras:BaseUrl"] = "https://controlhoras.test/",
+                ["Api:Programacion:FunctionKey"] = "llave-programacion",
+                ["Api:Sedes:FunctionKey"] = "llave-sedes",
+                ["Api:Colaboradores:FunctionKey"] = "llave-colaboradores",
+                ["Api:ControlHoras:FunctionKey"] = "llave-control-horas",
             })
             .Build();
 
@@ -53,17 +56,6 @@ public class ComposicionContenedorTests
             var activar = () => ActivatorUtilities.CreateInstance(alcance.ServiceProvider, tipo);
             activar.Should().NotThrow($"la tool {tipo.Name} debe poder activarse desde el contenedor");
         }
-    }
-
-    [Fact]
-    public void ConfigurarServiciosMcp_ActivaConsultarAdvertenciasProgramacionTool()
-    {
-        using var proveedor = ConstruirProveedor();
-        using var alcance = proveedor.CreateScope();
-
-        var activar = () => ActivatorUtilities.CreateInstance<ConsultarAdvertenciasProgramacionTool>(alcance.ServiceProvider);
-
-        activar.Should().NotThrow();
     }
 
     [Fact]

@@ -168,7 +168,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Restore
         run: dotnet restore ControlAsistencias.slnx
@@ -213,7 +213,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Restore
         run: dotnet restore src/Bitakora.ControlAsistencia.ControlHoras/ -r linux-x64
@@ -238,7 +238,7 @@ jobs:
       - name: Validar artefacto de publicacion
         run: |
           test -f ./publish/host.json
-          test -f ./publish/functions.metadata
+          test -f ./publish/worker.config.json
           test -f ./publish/Bitakora.ControlAsistencia.ControlHoras.dll
 
       - name: Azure Authentication
@@ -269,11 +269,17 @@ jobs:
     permissions:
       contents: read
       actions: read
+      # El reusable declara 'id-token: write' para azure/login; un llamado no puede exceder los
+      # permisos del invocador.
+      id-token: write
     uses: ./.github/workflows/smoke-tests-dominio.yml
     with:
       base_url: https://func-asist-dev-control-horas.azurewebsites.net
       test_project: tests/Bitakora.ControlAsistencia.ControlHoras.SmokeTests/
       expected_sha: ${{ needs.deploy.outputs.sha }}
     secrets:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       SERVICEBUS_CONNECTION_STRING: ${{ secrets.SERVICEBUS_CONNECTION_STRING }}
       POSTGRES_CONNECTION_STRING: ${{ secrets.POSTGRES_CONNECTION_STRING }}

@@ -15,7 +15,7 @@ public partial class FunctionEndpoint(IRequestValidator requestValidator, IComma
 
     [Function(nameof(DescartarBorradorDeProgramacion))]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/colaboradores/{codigo}/borrador:descartar")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/colaboradores/{codigo}/borrador:descartar")]
         HttpRequest req,
         string codigo,
         CancellationToken ct)

@@ -12,7 +12,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
 {
     [Function("RetirarDispositivo")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "sedes/{codigo}/dispositivos/{dispositivoId}")]
+        [HttpTrigger(AuthorizationLevel.Function, "delete", Route = "sedes/{codigo}/dispositivos/{dispositivoId}")]
         HttpRequest req,
         string codigo,
         string dispositivoId,

@@ -14,7 +14,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 
     [Function("ListarBorradoresDeProgramacion")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "query", Route = "programacion/borradores")]
+        [HttpTrigger(AuthorizationLevel.Function, "query", Route = "programacion/borradores")]
         HttpRequest req,
         CancellationToken ct)
     {
