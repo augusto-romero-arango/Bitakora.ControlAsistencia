@@ -25,7 +25,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ListarTurnosVigentes")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "query", Route = "control-horas/turnos-vigentes")]
+        [HttpTrigger(AuthorizationLevel.Function, "query", Route = "control-horas/turnos-vigentes")]
         HttpRequest req,
         CancellationToken ct)
     {

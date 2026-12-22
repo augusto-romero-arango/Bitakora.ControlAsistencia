@@ -11,7 +11,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ObtenerJornada")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "programacion/jornadas/{id}")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "programacion/jornadas/{id}")]
         HttpRequest req,
         string id,
         CancellationToken ct)

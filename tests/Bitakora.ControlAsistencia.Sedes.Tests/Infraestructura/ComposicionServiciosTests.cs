@@ -20,6 +20,7 @@ using Bitakora.ControlAsistencia.Sedes.ResolverSedeDeMarcacionCuandoRegistroDeMa
 using Cosmos.EventDriven.Abstractions;
 using Cosmos.EventSourcing.Abstractions.Commands;
 using Marten;
+using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Azure.Monitor.OpenTelemetry.Exporter;
@@ -190,9 +191,8 @@ public class ComposicionServiciosTests
         opciones.Durability.DurabilityMetricsEnabled.Should().BeFalse();
     }
 
-    // Solo se apagan las METRICAS de cola: recovery, scheduled jobs y dead letters (mismo
-    // DurabilityAgent) siguen activos. Mode sigue en Solo, que AgregarWolverineParaComandosServerless
-    // fija DESPUES del callback del consumidor.
+    // Con DurabilityAgentEnabled en false Wolverine no migra sus tablas al arrancar, y en cualquier modo
+    // distinto de ServerlessWithOutbox la durability pass lanza InvalidOperationException.
     [Fact]
     public async Task AgregarServiciosSedes_ConservaLaDurabilidadReal_CuandoApagaLasMetricasDeCola()
     {
@@ -201,7 +201,19 @@ public class ComposicionServiciosTests
         var opciones = provider.GetRequiredService<WolverineOptions>();
 
         opciones.Durability.DurabilityAgentEnabled.Should().BeTrue();
-        opciones.Durability.Mode.Should().Be(DurabilityMode.Solo);
+        opciones.Durability.Mode.Should().Be(DurabilityMode.ServerlessWithOutbox);
+    }
+
+    // El token cancelado corta la pass antes de abrir conexion: si Run no la llamara, no habria excepcion.
+    [Fact]
+    public async Task WolverineDurabilityPass_EjecutaLaPassDeWolverine_CuandoElContenedorEstaCompuesto()
+    {
+        await using var provider = ComponerServiceProvider();
+        var funcion = ActivatorUtilities.CreateInstance<WolverineDurabilityPassFunction>(provider);
+
+        var act = () => funcion.Run(new TimerInfo(), new CancellationToken(canceled: true));
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
     // ReadyCheck depende de IEventStoreReadinessProbe.

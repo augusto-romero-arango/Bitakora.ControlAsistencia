@@ -10,7 +10,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("CrearJornada")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/jornadas")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/jornadas")]
         HttpRequest req, CancellationToken ct)
     {
         var (comando, error) = await requestValidator.ValidarAsync<CrearJornada>(req, ct);

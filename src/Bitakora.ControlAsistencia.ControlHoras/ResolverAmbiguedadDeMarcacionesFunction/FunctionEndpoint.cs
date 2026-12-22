@@ -14,7 +14,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
     [Function("ResolverAmbiguedadDeMarcaciones")]
     public async Task<IActionResult> Run(
         [HttpTrigger(
-            AuthorizationLevel.Anonymous,
+            AuthorizationLevel.Function,
             "post",
             Route = "control-horas/depuraciones/{codigoColaborador}/{fecha}:resolver-ambiguedad")]
         HttpRequest req,
