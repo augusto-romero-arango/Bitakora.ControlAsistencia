@@ -13,7 +13,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ListarMallaSemanalTurnos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "query", Route = "control-horas/malla-semanal-turnos")]
+        [HttpTrigger(AuthorizationLevel.Function, "query", Route = "control-horas/malla-semanal-turnos")]
         HttpRequest req,
         CancellationToken ct)
     {

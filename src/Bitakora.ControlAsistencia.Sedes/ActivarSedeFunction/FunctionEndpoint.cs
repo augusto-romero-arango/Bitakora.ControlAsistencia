@@ -11,7 +11,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
 {
     [Function("ActivarSede")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "sedes/{codigo}:activar")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "sedes/{codigo}:activar")]
         HttpRequest req,
         string codigo,
         CancellationToken ct)
