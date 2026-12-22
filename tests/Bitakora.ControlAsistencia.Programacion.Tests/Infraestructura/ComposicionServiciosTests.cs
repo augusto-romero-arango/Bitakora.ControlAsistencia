@@ -20,6 +20,7 @@ using Cosmos.EventDriven.Abstractions;
 using Cosmos.EventSourcing.Abstractions.Commands;
 using JasperFx.MultiTenancy; // TenancyStyle (NO Marten.*: vive en JasperFx.MultiTenancy)
 using Marten;
+using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
 using Wolverine.Runtime;
@@ -372,14 +373,10 @@ public class ComposicionServiciosTests
         asegurador.Should().BeOfType<AseguradorJornadaPredeterminada>();
     }
 
-    // Metricas de durabilidad de Wolverine apagadas: aunque no aparezca en Application Insights, el
-    // polling de FetchCountsAsync corre cada 5s y carga Postgres. Mismo wiring que ControlHoras.
-    //
-    // Se resuelve WolverineOptions del CONTENEDOR REAL (no un DurabilitySettings construido a mano):
-    // el gotcha de wiring es de ORDEN -- dentro de AgregarWolverineParaComandosServerless el callback
-    // del consumidor corre PRIMERO y options.Durability.Mode = Solo se asigna DESPUES, pisando
-    // cualquier intento de tocar Mode desde el callback, pero NO pisa DurabilityMetricsEnabled. Ver el
-    // guardrail hermano en ControlHoras.Tests para el detalle de FetchCountsAsync/PersistenceMetrics.
+    // Se resuelve WolverineOptions del CONTENEDOR REAL porque el riesgo es de ORDEN:
+    // AgregarWolverineParaComandosServerless corre el callback del consumidor PRIMERO y asigna
+    // Durability.Mode DESPUES; hoy no pisa DurabilityMetricsEnabled, pero un upgrade podria. El polling
+    // que evita la bandera se detalla en el guardrail hermano de ControlHoras.Tests.
     //
     // await using: WolverineOptions se registra Singleton via factory-lambda y solo implementa
     // IAsyncDisposable, asi que el Dispose() sincrono del provider raiz lanzaria
@@ -394,8 +391,8 @@ public class ComposicionServiciosTests
         opciones.Durability.DurabilityMetricsEnabled.Should().BeFalse();
     }
 
-    // Se apagan las metricas de cola, no la durabilidad: el outbox serverless la necesita para que la
-    // durability pass reenvie lo que Service Bus rechazo.
+    // Con DurabilityAgentEnabled en false Wolverine no migra sus tablas al arrancar, y en cualquier modo
+    // distinto de ServerlessWithOutbox la durability pass lanza InvalidOperationException.
     [Fact]
     public async Task AgregarServiciosProgramacion_ConservaLaDurabilidadReal_CuandoApagaLasMetricasDeCola()
     {
@@ -405,6 +402,18 @@ public class ComposicionServiciosTests
 
         opciones.Durability.DurabilityAgentEnabled.Should().BeTrue();
         opciones.Durability.Mode.Should().Be(DurabilityMode.ServerlessWithOutbox);
+    }
+
+    // El token cancelado corta la pass antes de abrir conexion: si Run no la llamara, no habria excepcion.
+    [Fact]
+    public async Task WolverineDurabilityPass_EjecutaLaPassDeWolverine_CuandoElContenedorEstaCompuesto()
+    {
+        await using var provider = ComponerServiceProvider();
+        var funcion = ActivatorUtilities.CreateInstance<WolverineDurabilityPassFunction>(provider);
+
+        var act = () => funcion.Run(new TimerInfo(), new CancellationToken(canceled: true));
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
     [Fact]
