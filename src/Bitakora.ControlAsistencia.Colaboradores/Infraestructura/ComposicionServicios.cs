@@ -12,7 +12,6 @@ using Bitakora.ControlAsistencia.TenantResolver;
 using FluentValidation;
 using Marten;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
-using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -36,13 +35,10 @@ public static class ComposicionServicios
             isDev,
             options =>
             {
-                // Apaga el polling de metricas de cola de Wolverine (PeriodicTimer de 5 s sobre
-                // store.Admin.FetchCountsAsync()): nadie las consume y CheckHealthAsync no depende
-                // de el. La durabilidad real (recovery, scheduled jobs, dead letters) no se toca.
-                // Cosmos.EventSourcing.CritterStack 2.3.1 corre este callback PRIMERO y luego
-                // reasigna Durability.Mode = Solo (pisaria cualquier cambio de Mode aqui); que
-                // DurabilityMetricsEnabled sobreviva no es contrato del paquete, lo sostiene el
-                // guardrail de ComposicionServiciosTests.
+                // Apaga el polling de metricas de cola de Wolverine (PeriodicTimer de 5 s contra Postgres):
+                // nadie las consume y CheckHealthAsync no depende de el. El outbox no se toca: lo reenvia
+                // WolverineDurabilityPassFunction. Que este flag sobreviva a la configuracion del paquete no
+                // es contrato suyo: lo sostiene el guardrail de ComposicionServiciosTests.
                 options.Durability.DurabilityMetricsEnabled = false;
 
                 options.HabilitarAzureServiceBusParaServerLess(serviceBusConnectionString);
