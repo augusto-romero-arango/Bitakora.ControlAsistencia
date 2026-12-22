@@ -11,7 +11,6 @@ using Bitakora.ControlAsistencia.TenantResolver;
 using FluentValidation;
 using Marten;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
-using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -35,16 +34,10 @@ public static class ComposicionServicios
             isDev,
             options =>
             {
-                // Apaga el polling de metricas de profundidad de cola de Wolverine (PeriodicTimer de
-                // 5 s que llama store.Admin.FetchCountsAsync()): 4 de las 8 consultas Postgres
-                // repetitivas medidas en dev, sin consumidor. CheckHealthAsync llama
-                // FetchCountsAsync por su cuenta, asi que el health check no depende de este polling.
-                // La durabilidad real (recovery, scheduled jobs, dead letters) no se toca.
-                //
-                // Va en este callback porque Cosmos.EventSourcing.CritterStack 2.3.1 lo corre
-                // primero y despues reasigna Durability.Mode = Solo, sin tocar
-                // DurabilityMetricsEnabled (verificado descompilando el paquete). Que sobreviva no es
-                // contrato del paquete: lo sostiene el guardrail de ComposicionServiciosTests.
+                // Metricas de cola que nadie consume (polling a Postgres cada 5 s). En ServerlessWithOutbox el
+                // agente que las recolecta no arranca (decompilado de WolverineFx 6.68.4): queda en false por si
+                // el paquete vuelve a un modo con agente. No fijar aqui Durability.Mode: el paquete lo asigna
+                // despues de este callback.
                 options.Durability.DurabilityMetricsEnabled = false;
 
                 options.HabilitarAzureServiceBusParaServerLess(serviceBusConnectionString);

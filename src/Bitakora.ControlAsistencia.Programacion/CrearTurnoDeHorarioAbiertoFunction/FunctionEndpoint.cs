@@ -10,7 +10,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("CrearTurnoDeHorarioAbierto")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/turnos/horario-abierto")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/turnos/horario-abierto")]
         HttpRequest req,
         CancellationToken ct)
     {

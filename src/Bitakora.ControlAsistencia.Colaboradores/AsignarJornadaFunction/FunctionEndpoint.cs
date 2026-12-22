@@ -10,7 +10,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("AsignarJornada")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "colaboradores/{id}/jornada")]
+        [HttpTrigger(AuthorizationLevel.Function, "put", Route = "colaboradores/{id}/jornada")]
         HttpRequest req, string id, CancellationToken ct)
     {
         if (!IdentificacionDeRuta.TryParsear(id, out var identificacion, out var errorDeId))

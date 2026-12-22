@@ -14,7 +14,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function(nameof(SolicitarProgramacionTurno))]
     public Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/solicitudes")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/solicitudes")]
         HttpRequest req,
         CancellationToken ct) =>
         SolicitarAsync(req, ct);

@@ -32,8 +32,13 @@ public class AsignarTurnosEnFechasSmokeTests(ServiceBusFixture serviceBus, Postg
             ?? throw new InvalidOperationException(
                 "Programacion:BaseUrl no esta configurado. Usa appsettings.json, appsettings.local.json o la variable Programacion__BaseUrl.");
 
+        var functionKey = configuration["Programacion:FunctionKey"]
+            ?? throw new InvalidOperationException(
+                "Programacion:FunctionKey no esta configurado. Usa appsettings.local.json o la variable de entorno Programacion__FunctionKey.");
+
         var identidad = IdentidadDePrueba.Desde(configuration);
         var client = new HttpClient { BaseAddress = new Uri(baseUrl) };
+        client.DefaultRequestHeaders.Add("x-functions-key", functionKey);
         client.DefaultRequestHeaders.Add("X-Tenant-Id", identidad.TenantId);
         client.DefaultRequestHeaders.Add("X-User-Id", identidad.UserId);
         client.DefaultRequestHeaders.Add("X-Organization-Membership-Id", identidad.OrganizationMembershipId);
