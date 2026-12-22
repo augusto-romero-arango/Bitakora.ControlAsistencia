@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Restaurar la solucion no ejecuta el target Restore de cada proyecto, asi que el gancho de
+       Azure.Functions.Sdk que restaura las extensiones de los Function Apps no corre y el build
+       emite AZFW0108. Este target lo invoca; es el arreglo oficial para archivos de solucion:
+       https://github.com/Azure/azure-functions-dotnet-worker/blob/main/docs/sdk-rules/AZFW0108.md -->
+  <Target Name="GenerarProyectosDeExtensionesDeFunctions" AfterTargets="Restore">
+    <MSBuild Projects="@(ProjectReference)" Targets="GenerateFunctionsExtensionProject"
+             SkipNonexistentProjects="true" SkipNonexistentTargets="true" />
+  </Target>
+
+</Project>

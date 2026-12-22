@@ -10,7 +10,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("AsignarTurnoADiaDePlantillaTurnos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "put",
+        [HttpTrigger(AuthorizationLevel.Function, "put",
             Route = "programacion/plantillas-turnos/{id}/dias/{dia}")]
         HttpRequest req,
         string id,

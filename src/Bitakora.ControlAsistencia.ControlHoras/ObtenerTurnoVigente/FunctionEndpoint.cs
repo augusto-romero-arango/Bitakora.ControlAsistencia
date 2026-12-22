@@ -19,7 +19,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 
     [Function("ObtenerTurnoVigente")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "control-horas/turnos-vigentes/{codigoColaborador}/{fecha}")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "control-horas/turnos-vigentes/{codigoColaborador}/{fecha}")]
         HttpRequest req,
         string codigoColaborador,
         string fecha,
