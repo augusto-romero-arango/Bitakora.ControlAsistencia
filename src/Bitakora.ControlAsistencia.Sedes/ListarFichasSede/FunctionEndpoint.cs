@@ -14,7 +14,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 
     [Function("ListarFichasSede")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "sedes/fichas")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "sedes/fichas")]
         HttpRequest req,
         CancellationToken ct)
     {

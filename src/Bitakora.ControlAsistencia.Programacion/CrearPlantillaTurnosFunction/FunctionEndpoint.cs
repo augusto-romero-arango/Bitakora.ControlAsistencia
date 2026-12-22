@@ -10,7 +10,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("CrearPlantillaTurnos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/plantillas-turnos")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/plantillas-turnos")]
         HttpRequest req,
         CancellationToken ct)
     {

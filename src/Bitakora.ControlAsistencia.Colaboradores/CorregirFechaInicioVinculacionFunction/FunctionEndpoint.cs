@@ -14,7 +14,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
     [Function("CorregirFechaInicioVinculacion")]
     public async Task<IActionResult> Run(
         [HttpTrigger(
-            AuthorizationLevel.Anonymous,
+            AuthorizationLevel.Function,
             "post",
             Route = "colaboradores/{id}/vinculaciones/{codigo}:corregir-fecha-inicio")]
         HttpRequest req,

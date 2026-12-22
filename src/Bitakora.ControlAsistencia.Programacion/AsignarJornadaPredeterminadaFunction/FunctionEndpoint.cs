@@ -10,7 +10,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("AsignarJornadaPredeterminada")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "programacion/preferencias/jornada-predeterminada")]
+        [HttpTrigger(AuthorizationLevel.Function, "put", Route = "programacion/preferencias/jornada-predeterminada")]
         HttpRequest req,
         CancellationToken ct)
     {
