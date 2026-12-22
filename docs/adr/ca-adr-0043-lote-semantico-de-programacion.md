@@ -10,6 +10,8 @@ Enmendado 2026-10-31: camino por dia retirado (#1370-#1382) y ruta canonica `POS
 Enmendado 2026-11-02 por CA-ADR-0045: para los dias sin publicar, la programacion llega a ControlHoras al
 publicar, no al solicitar; los dias en firme no cambian.
 
+Precisado 2026-12-21 (#1556): el envio pasa de inline a outbox (decision 9); la idempotencia exigida no cambia.
+
 ## Contexto
 
 La programacion masiva viaja hoy un mensaje por dia. Corrida del 2026-10-24 01:51 UTC: 394 solicitudes -> 3.632
@@ -47,8 +49,8 @@ fija los nombres de los dos eventos privados y sus topics, porque #1336 (infra) 
    topic `dias-depurados`.
 8. **Granularidad.** La solicitud completa viaja en un mensaje. El lote de depurados se parte por tamano
    serializado, por debajo de los 256 KB de Service Bus Standard; el tope concreto se mide y se fija en #1338.
-9. **Reintentos.** Un fallo reprocesa el lote completo y el envio es inline sin outbox (`SendInline`), asi que
-   los handlers son idempotentes (exito sin evento, CA-ADR-0035). La guarda de idempotencia es la regla de
+9. **Reintentos.** Un fallo reprocesa el lote completo y el outbox (`ServerlessWithOutbox`) puede entregar un
+   mensaje mas de una vez, asi que los handlers son idempotentes (exito sin evento, CA-ADR-0035). La guarda de idempotencia es la regla de
    `AsignarTurno` del aggregate (#1372), unica regla de asignacion tras el retiro.
 10. **Camino por dia retirado.** La decision original dejaba convivir el camino por dia y el lote hasta que la
     medicion decidiera; la medicion decidio.

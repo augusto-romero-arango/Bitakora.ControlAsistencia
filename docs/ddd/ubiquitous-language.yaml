@@ -8,6 +8,18 @@
 #   se retiran para redisenar la advertencia como hecho de dominio (#1519-#1524). HISTORICAS: Advertencias
 #   de plantilla, Modalidad de jornada, Descanso acumulado, Advertencias de la Jornada, Advertencias de la
 #   programacion semanal. Tocadas: Jornada, Jornada predeterminada, Descanso entre turnos.)
+# Actualizacion previa: 2026-11-13 (sesion planner, refinar #1445: se ACUNA Borrador de programacion a
+#   evaluar, vista aparte de la de pendientes con el plan completo de cada dia del borrador para que
+#   ControlHoras calcule las advertencias de como quedaria. Nuevo: Borrador de programacion a evaluar.)
+# Actualizacion previa: 2026-11-10 (sesion planner, re-refinar #1442 sobre el motor de reglas de ley: el
+#   descanso semanal es el tipo de regla DescansoSemanal, uno para todos los sujetos; la marca de Descanso
+#   acumulado lo quita de la lista vigente; #1489 solo copia la marca a la plantilla. Tocada: Descanso
+#   acumulado.)
+# Actualizacion previa: 2026-11-10 (sesion planner, replanteo de #1443: Modalidad de jornada pasa a ser
+#   DATOS de un catalogo declarativo por pais (nombre, texto visible y Reglas de ley); se ACUNA Regla de ley
+#   (tipo + valor; tipos = codigo, valores = configuracion) evaluada por un motor unico; advertencias de ley
+#   nombradas {TipoRegla}DeLaModalidad. CA-ADR-0046 enmendado por #1495. Tocadas: Modalidad de jornada,
+#   Regla de ley.)
 # Actualizacion previa: 2026-11-08 (sesion planner, refinar #1442 y desglose #1488-#1489: semana sin dia de
 #   descanso (172) solo sin marca; deuda del Descanso acumulado medida por racha, aparte. Tocada: Descanso
 #   acumulado.)
@@ -990,6 +1002,27 @@ terms:
     date_added: 2026-10-31
     note: "CA-ADR-0045 (#1404), #1405 (colaborador), #1409 (grupo y todo lo pendiente)."
 
+  - name: Borrador de programacion a evaluar
+    definition: >
+      Vista de Programacion con el plan completo de cada dia del Borrador de programacion de un
+      colaborador: el turno con sus franjas, descansos, extras, ventana de entrada y sede efectiva, y la
+      copia de la Jornada estampada al programar (limites, modalidad, descanso acumulado, techos de ley).
+      Es lo que la publicacion enviaria a ControlHoras. La lee la tool de advertencias de la programacion
+      semanal para pasarle a ControlHoras los dias del borrador como dias propuestos y mostrar las
+      advertencias de como quedaria antes de publicar. El Programador no la ve directamente: ve las
+      advertencias. Distinta de la vista de borradores pendientes (resumen legible para la malla, lo que
+      falta publicar y el "sin rango"): misma identidad y mismos eventos, otra necesidad, como TurnoVigente
+      y AdvertenciasProgramacionSemanal del lado publicado.
+    context: Programacion
+    date_added: 2026-11-13
+    rejected_synonyms: [BorradorProgramacion, PlanDelBorrador, programacion propuesta]
+    rejection_reason: >
+      BorradorProgramacion casi homonimo de la vista BorradorDeProgramacion (#1408); "plan" ya nombra
+      al Turno (plan del dia) y al eje Plan de ControlHoras; "programacion propuesta" es sinonimo
+      rechazado del Borrador de programacion. "Dias propuestos" es vocabulario de ControlHoras, que no
+      conoce el borrador (CA-ADR-0045 #13).
+    note: "Refinamiento #1445 (2026-11-13): read model BorradorProgramacionAEvaluar (N2 por colaborador, Async), QUERY programacion/borradores/a-evaluar con Colaboradores obligatoria y rango hasta 366 dias, sin Take (CA-ADR-0038). Insumo de #1411."
+
   - name: Ausencia
     definition: >
       Dia completo en que no se espera que el colaborador trabaje, con un Motivo de ausencia.
@@ -1403,6 +1436,12 @@ terms:
       UNICIDAD (2026-11-07, refinamiento de #1435): la identidad es limites + modalidad + marca; dos
       Jornadas 36/6, una Ordinaria y otra Turnos sucesivos, conviven (difieren en descanso dominical y
       recargos). Asignar o quitar modalidad o marca que colisione responde 409 (#1436, #1437).
+      PERIODO DE PROMEDIO PACTADO (2026-11-10, refinamiento de #1504/#1509, CA-ADR-0046 decision 16 por
+      #1507): la Jornada puede declarar el par opcional periodoDePromedioEnDias (8 a 84) +
+      diasDescansoPorPeriodo (0 a n-1); con el, las horas semanales son PROMEDIO en cada ventana movil de
+      n dias y los descansos se pactan POR PERIODO (exactos en cada ventana), y diasDescansoPorSemana = 0.
+      Ej.: 6x2 = 42 h en promedio cada 8 dias, 2 descansos cada 8 dias. Sin el par, todo por semana exacta.
+      El par entra en la unicidad. Lo pactado se evalua con el motor de reglas (#1508).
       RETIRO 2026-11-16 (sesion planner, #1519): se retiran las advertencias, la Modalidad de jornada, el
       Descanso acumulado y la estampa de la Jornada al programar, para redisenar las advertencias como
       hechos de dominio. La Jornada vuelve a ser sus limites pactados; la unicidad vuelve a #890
@@ -1412,15 +1451,14 @@ terms:
     definition: >
       HISTORICA (retirada en #1523 y #1524; decision del 2026-11-16, #1519 -- CA-ADR-0046 Retirado): se retira para redisenar
       las advertencias como hechos de dominio. Se conserva como registro de lo que fue.
-      Marco legal bajo el que se pacto una Jornada, de un catalogo CERRADO que el sistema codifica (como
-      el Festivo colombiano) con las reglas medibles de la ley: tope diario, minimo diario, techo
-      semanal y descansos. Atributo OPCIONAL de la Jornada (sin ella = pactada libre, solo advertencias
-      contra lo pactado). Primer catalogo: Ordinaria (161 inc. 1), Flexible (161 lit. a), Turnos
-      sucesivos (161 lit. d), Sin solucion de continuidad (166), Excluidos (162). Fuera por ahora:
-      Menores (franja y edad), Turnos con promedio (165, requiere periodo de medicion, #1444) e
-      Insalubres (161 lit. b, sin cifras). Viaja estampada al programar con los techos vigentes a la
-      fecha del dia. Las advertencias de ley orientan: "sin advertencias contra la modalidad X", nunca
-      "conforme a la ley".
+      Marco legal bajo el que se pacto una Jornada. Es solo DATOS: nombre, texto visible y su lista de
+      Reglas de ley, en un catalogo DECLARATIVO por pais (hoy Colombia) que se edita y se despliega. El
+      sistema no trata a ninguna modalidad como especial: evalua reglas. Atributo OPCIONAL de la Jornada
+      (sin ella = pactada libre, solo advertencias contra lo pactado). Toda modalidad verificada en
+      fuente primaria entra con las reglas cuyos tipos existen y se completa al llegar tipos nuevos; lo
+      no verificado no entra. Un regimen sectorial (seguridad privada, salud) es una modalidad propia
+      para sus trabajadores misionales. Viaja estampada al programar con su lista de reglas. Las
+      advertencias de ley orientan: "sin advertencias contra la modalidad X", nunca "conforme a la ley".
     context: Programacion
     date_added: 2026-11-01
     rejected_synonyms: [Regimen de jornada, Jornada especial, Tipo de jornada]
@@ -1452,6 +1490,29 @@ terms:
       estampado. Se estampa la ficha VIGENTE (42 h), sin vigencias por fecha: una solicitud lleva una sola
       estampa y no hay dias reales anteriores al 15-jul-2026 (solo dev). Los topes de extras (167A) entran
       con #1443.
+      DATOS (sesion 2026-11-10, CA-ADR-0046 enmendado por #1495): la ficha de 3 campos pasa a una lista de
+      Reglas de ley (#1492); lo estampado con 3 campos se lee sin reglas. El texto visible es dato del
+      catalogo, no .resx (configuracion por pais, no traduccion). Ningun componente mantiene una lista
+      propia de modalidades (#1496, #1497). ALCANCE: direccion, confianza y manejo quedan fuera del control
+      de asistencia; ExcluidaDeJornadaMaxima representa a los excluidos del 162 que si se controlan. "Dos
+      turnos el mismo dia" no es regla: una regla que no se puede incumplir no advierte.
+
+  - name: Regla de ley
+    definition: >
+      Elemento de la ficha de una Modalidad de jornada: un tipo de regla y un valor entero obligatorio
+      (minutos, dias o minuto del dia). "No aplica" = la modalidad no tiene esa regla. Los TIPOS de regla
+      son codigo (TopeDiario, MinimoDiario, TechoSemanal; luego DescansoSemanal, topes de extras, franja
+      permitida...); los VALORES y que reglas tiene cada modalidad son configuracion del catalogo. Un solo
+      motor puro e idempotente en Programacion las evalua sobre cualquier sujeto (la Jornada, la plantilla,
+      la semana programada): cada tipo es una composicion de granularidad, medida, filtro y limite, sin
+      logica por tipo. La advertencia de ley que produce se nombra {TipoRegla}DeLaModalidad (p. ej.
+      TopeDiarioDeLaModalidad), distinta de las pactadas.
+    context: Programacion
+    date_added: 2026-11-10
+    note: >
+      Reglas de dos valores (franja) son dos reglas independientes (inicio >= X, fin <= Y). Issues #1492
+      (lista y catalogo), #1499 (motor), #1440/#1441 (sujetos semana y plantilla), #1442/#1489, #1443,
+      #1493 (tipos nuevos).
 
   - name: Descanso acumulado
     definition: >
@@ -1479,6 +1540,11 @@ terms:
       del 184 se mide por RACHA de dias de trabajo seguidos: un dia de descanso por cada 7 dias de racha, en
       los 7 dias siguientes al fin de la racha (20x10 y 14x14 pagan; 21x1 no). Cruza semanas: #1488. Plantilla:
       #1489 (copia la marca).
+      RE-REFINAMIENTO DE #1442 (2026-11-10, motor unico #1499): la regla es el tipo DescansoSemanal
+      (por semana, dias no trabajados, no menos de 1), fila de todas las modalidades; la marca lo quita de
+      la lista vigente de la Jornada (la estampa ya viaja filtrada). Lo advierten la semana programada y
+      la plantilla como DescansoSemanalDeLaModalidad (reemplaza a SemanaSinDiaDeDescanso); la Jornada no
+      (con 0 descansos pactados el dia no se juzga). #1489 se reduce a copiar la marca a la plantilla.
 
   - name: Advertencias de la Jornada
     definition: >
@@ -1499,6 +1565,21 @@ terms:
       de descanso no generan advertencia (el tope diario ya cubre la falta de dias; el descanso real es
       #1442). Se distinguen de las Advertencias de plantilla y de las de la programacion semanal: juzgan el
       diseno de la Jornada, no dias. Advierten, no certifican. Asistente: #1477.
+
+  - name: Periodo de promedio
+    definition: >
+      Largo, en dias, de la ventana sobre la que una Modalidad de jornada juzga el promedio semanal de
+      horas (en Colombia, art. 165 CST: 21 dias, con techo de 42 h por la Ley 2101/2021 art. 5). Es un
+      DATO de la modalidad, no de la ley codificada: otra modalidad puede promediar en 14 o en 28 dias sin
+      tocar el motor. Viaja como la regla PeriodoDePromedio, par de TechoSemanalPromedio. Se juzga movil:
+      cada ventana de n dias consecutivos, y se advierte la peor.
+    context: Programacion
+    date_added: 2026-11-10
+    note: >
+      Principio del experto (refinamiento de #1444): las reglas del modelador no son la legislacion
+      colombiana. Rechazado el periodo fijo desde una fecha (exige un dato que no existe). El promedio
+      diario de 8 h del art. 165 queda sin modelar hasta verificar su divisor (#1494). Se mide en la
+      plantilla y la Jornada; la programacion semanal, en #1505.
 
   - name: Jornada predeterminada
     definition: >
