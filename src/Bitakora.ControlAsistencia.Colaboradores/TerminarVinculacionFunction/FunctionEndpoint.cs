@@ -15,7 +15,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
     [Function("TerminarVinculacion")]
     public async Task<IActionResult> Run(
         [HttpTrigger(
-            AuthorizationLevel.Anonymous,
+            AuthorizationLevel.Function,
             "post",
             Route = "colaboradores/{id}/vinculaciones/{codigo}:terminar")]
         HttpRequest req,

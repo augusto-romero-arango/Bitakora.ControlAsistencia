@@ -11,7 +11,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("InstalarDispositivo")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "sedes/{codigo}/dispositivos")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "sedes/{codigo}/dispositivos")]
         HttpRequest req,
         string codigo,
         CancellationToken ct)

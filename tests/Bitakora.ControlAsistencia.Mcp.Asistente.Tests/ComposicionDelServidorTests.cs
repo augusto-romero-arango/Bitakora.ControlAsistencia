@@ -42,7 +42,7 @@ public class ComposicionDelServidorTests
                 "quitar_franja", "agregar_subfranja", "quitar_subfranja", "asignar_sede_franja",
                 "buscar_plantillas", "listar_plantillas", "obtener_plantilla",
                 "crear_plantilla_semanal", "crear_plantilla", "crear_plantilla_rotativa",
-                "consultar_programacion", "consultar_ausencias", "consultar_advertencias_programacion",
+                "consultar_programacion", "consultar_ausencias",
                 "consultar_malla_turnos", "consultar_dias_sin_programar", "consultar_borradores_de_programacion",
                 "solicitar_programacion_turno",
                 "solicitar_programacion_turno_por_grupo", "aplicar_plantilla_semanal",
@@ -55,9 +55,7 @@ public class ComposicionDelServidorTests
                 "quitar_jornada_de_plantilla", "retirar_plantilla",
                 "asignar_jornada", "asignar_jornada_por_grupo", "desactivar_jornada",
                 "modificar_ventana_de_entrada", "crear_turno_de_horario_abierto",
-                "asignar_etiqueta", "retirar_etiqueta",
-                "asignar_modalidad_a_jornada", "quitar_modalidad_de_jornada",
-                "marcar_descanso_acumulado_de_jornada", "desmarcar_descanso_acumulado_de_jornada"
+                "asignar_etiqueta", "retirar_etiqueta"
             ]);
     }
 
@@ -96,7 +94,7 @@ public class ComposicionDelServidorTests
     public void CrearJornada_DeclaraLosCuatroLimitesComoObligatorios_CuandoSeInspeccionaLaTool() =>
         PropiedadesDe("crear_jornada").Should().BeEquivalentTo(
             [("horas_semanales", true), ("tope_diario", true), ("minimo_diario", true),
-             ("dias_descanso_por_semana", true), ("modalidad", false), ("descanso_acumulado", false)]);
+             ("dias_descanso_por_semana", true)]);
 
     [Fact]
     public void ModificarLimitesJornada_DeclaraElIdYLosCuatroLimitesComoObligatorios_CuandoSeInspeccionaLaTool() =>
@@ -105,84 +103,25 @@ public class ComposicionDelServidorTests
              ("dias_descanso_por_semana", true)]);
 
     [Fact]
-    public void AsignarModalidadAJornada_DeclaraElIdYLaModalidadComoObligatorios_CuandoSeInspeccionaLaTool() =>
-        PropiedadesDe("asignar_modalidad_a_jornada").Should().BeEquivalentTo([("jornada_id", true), ("modalidad", true)]);
-
-    [Fact]
-    public void QuitarModalidadDeJornada_DeclaraElIdComoObligatorio_CuandoSeInspeccionaLaTool() =>
-        PropiedadesDe("quitar_modalidad_de_jornada").Should().BeEquivalentTo([("jornada_id", true)]);
-
-    [Fact]
-    public void CrearJornada_DeclaraLaModalidadComoOpcionalDeTipoString_CuandoSeInspeccionaLaTool()
+    public void CrearJornada_NoDeclaraModalidadNiDescansoAcumulado_CuandoSeInspeccionaLaTool()
     {
-        PropiedadesDe("crear_jornada").Should().Contain(("modalidad", false));
-        ParametrosDeTool("crear_jornada")
-            .Single(p => p.GetCustomAttribute<McpToolPropertyAttribute>()!.PropertyName == "modalidad")
-            .ParameterType.Should().Be(typeof(string));
+        var nombres = PropiedadesDe("crear_jornada").Select(p => p.Nombre);
+
+        nombres.Should().NotContain("modalidad").And.NotContain("descanso_acumulado");
     }
 
     [Fact]
-    public void ToolsDeDescansoAcumulado_DeclaranElIdComoObligatorio_CuandoSeInspeccionanLasTools()
-    {
-        PropiedadesDe("marcar_descanso_acumulado_de_jornada").Should().BeEquivalentTo([("jornada_id", true)]);
-        PropiedadesDe("desmarcar_descanso_acumulado_de_jornada").Should().BeEquivalentTo([("jornada_id", true)]);
-    }
-
-    [Fact]
-    public void CrearJornada_DeclaraElDescansoAcumuladoComoOpcionalDeTipoBool_CuandoSeInspeccionaLaTool()
-    {
-        PropiedadesDe("crear_jornada").Should().Contain(("descanso_acumulado", false));
-        ParametrosDeTool("crear_jornada")
-            .Single(p => p.GetCustomAttribute<McpToolPropertyAttribute>()!.PropertyName == "descanso_acumulado")
-            .ParameterType.Should().Be(typeof(bool?));
-    }
-
-    [Fact]
-    public void ToolsDeDescansoAcumulado_PublicanHintsIdempotentes_CuandoSeInspeccionanLasTools()
-    {
-        foreach (var nombre in new[] { "marcar_descanso_acumulado_de_jornada", "desmarcar_descanso_acumulado_de_jornada" })
-        {
-            var hints = ParametroTrigger(MetodoDe(nombre))!.GetCustomAttribute<McpMetadataAttribute>()!.Json;
-            hints.Should().Contain("\"readOnlyHint\": false, \"destructiveHint\": false");
-            hints.Should().Contain("\"idempotentHint\": true");
-        }
-    }
-
-    [Fact]
-    public void HostJson_MencionaLasToolsDeDescansoAcumulado_CuandoSeLeenLasInstrucciones()
-    {
-        LeerHostJson().Should().Contain("marcar_descanso_acumulado_de_jornada");
-        LeerHostJson().Should().Contain("desmarcar_descanso_acumulado_de_jornada");
-    }
-
-    [Fact]
-    public void ToolsDeModalidad_PublicanHintsIdempotentes_CuandoSeInspeccionanLasTools()
-    {
-        foreach (var nombre in new[] { "asignar_modalidad_a_jornada", "quitar_modalidad_de_jornada" })
-        {
-            var hints = ParametroTrigger(MetodoDe(nombre))!.GetCustomAttribute<McpMetadataAttribute>()!.Json;
-            hints.Should().Contain("\"readOnlyHint\": false, \"destructiveHint\": false");
-            hints.Should().Contain("\"idempotentHint\": true");
-        }
-    }
-
-    [Fact]
-    public void HostJson_MencionaLasToolsDeModalidad_CuandoSeLeenLasInstrucciones()
-    {
-        LeerHostJson().Should().Contain("asignar_modalidad_a_jornada");
-        LeerHostJson().Should().Contain("quitar_modalidad_de_jornada");
-    }
-
-    [Fact]
-    public void ListarJornadas_DescribeQueSinAdvertenciasNoEsConformeALaLey_CuandoSeInspeccionaLaTool() =>
+    public void ListarJornadas_NoMencionaModalidadNiAdvertencias_CuandoSeInspeccionaLaTool() =>
         ParametroTrigger(MetodoDe("listar_jornadas"))!.GetCustomAttribute<McpToolTriggerAttribute>()!.Description
-            .Should().Contain("advertencias").And.Contain("sin advertencias contra la modalidad")
-            .And.Contain("nunca 'conforme a la ley'");
+            .Should().NotContainEquivalentOf("modalidad").And.NotContainEquivalentOf("advertencias");
 
     [Fact]
-    public void HostJson_DiceQueSinAdvertenciasNoEsConformeALaLey_CuandoSeLeenLasInstrucciones() =>
-        LeerHostJson().Should().Contain("sin advertencias contra la modalidad")
-            .And.Contain("nunca 'conforme a la ley'");
+    public void HostJson_NoMencionaModalidadDescansoAcumuladoNiAdvertenciasDeLey_CuandoSeLeenLasInstrucciones() =>
+        LeerHostJson().Should().NotContainEquivalentOf("modalidad")
+            .And.NotContainEquivalentOf("descanso acumulado")
+            .And.NotContainEquivalentOf("descanso_acumulado")
+            .And.NotContainEquivalentOf("advertencias contra la ley")
+            .And.NotContain("conforme a la ley");
 
     [Fact]
     public void ModificarVentanaDeEntrada_DeclaraTurnoIdYAmplitudComoObligatorios_CuandoSeInspeccionaLaTool() =>
@@ -327,8 +266,6 @@ public class ComposicionDelServidorTests
         ("consultar_programacion", "Consulta que turno rige a cada colaborador en un rango de fechas",
             "\"readOnlyHint\": true"),
         ("consultar_ausencias", "Consulta quien falta en un periodo: por colaborador, sus ausencias",
-            "\"readOnlyHint\": true"),
-        ("consultar_advertencias_programacion", "Consulta las advertencias de la programacion semanal",
             "\"readOnlyHint\": true"),
         ("consultar_malla_turnos", "Consulta la malla semanal de turnos",
             "\"readOnlyHint\": true"),
@@ -585,6 +522,16 @@ public class ComposicionDelServidorTests
     }
 
     [Fact]
+    public void BuscarPlantillas_DescribeEstadoSoloComoIncompleta_CuandoSeInspeccionaLaTool()
+    {
+        var descripcion = ParametrosDeTool("buscar_plantillas")
+            .Single(p => p.GetCustomAttribute<McpToolPropertyAttribute>()!.PropertyName == "estado")
+            .GetCustomAttribute<McpToolPropertyAttribute>()!.Description;
+
+        descripcion.Should().Contain("incompleta").And.NotContain("con_advertencias");
+    }
+
+    [Fact]
     public void CrearPlantillaSemanal_DescribeUnCicloDeSieteDiasYRemiteACrearPlantilla_CuandoSeInspeccionaSuDescripcion()
     {
         var descripcion = ParametroTrigger(MetodoDe("crear_plantilla_semanal"))!
@@ -669,41 +616,9 @@ public class ComposicionDelServidorTests
     }
 
     [Fact]
-    public void ConsultarAdvertenciasProgramacion_MencionaElDescansoEntreTurnos_CuandoSeInspeccionaSuDescripcion()
-    {
-        var descripcion = ParametroTrigger(MetodoDe("consultar_advertencias_programacion"))!
-            .GetCustomAttribute<McpToolTriggerAttribute>()!.Description;
-
-        descripcion.Should().Contain("descanso entre turnos");
-    }
-
-    [Fact]
-    public void ConsultarAdvertenciasProgramacion_MencionaLosTurnosQueSeSolapanConElDeLaVispera_CuandoSeInspeccionaSuDescripcion()
-    {
-        var descripcion = ParametroTrigger(MetodoDe("consultar_advertencias_programacion"))!
-            .GetCustomAttribute<McpToolTriggerAttribute>()!.Description;
-
-        descripcion.Should().Contain("se solapan con el de la vispera");
-    }
-
-    [Fact]
-    public void ConsultarAdvertenciasProgramacion_MencionaLaJornadaDeCadaColaborador_CuandoSeInspeccionaSuDescripcion()
-    {
-        var descripcion = ParametroTrigger(MetodoDe("consultar_advertencias_programacion"))!
-            .GetCustomAttribute<McpToolTriggerAttribute>()!.Description;
-
-        descripcion.Should().Contain("Jornada contra la que se reviso").And.Contain("Sin Jornada");
-    }
-
-    [Fact]
     public void ConsultarAusencias_DeclaraDesdeYHastaComoObligatorios_CuandoSeInspeccionaLaTool() =>
         PropiedadesDe("consultar_ausencias").Should().BeEquivalentTo(
             [("desde", true), ("hasta", true), ("codigos_colaborador", false), ("sede", false), ("etiquetas", false), ("cursor", false)]);
-
-    [Fact]
-    public void ConsultarAdvertenciasProgramacion_DeclaraSusCincoParametrosComoOpcionales_CuandoSeInspeccionaLaTool() =>
-        PropiedadesDe("consultar_advertencias_programacion").Should().BeEquivalentTo(
-            [("fecha", false), ("sede", false), ("etiquetas", false), ("codigos_colaborador", false), ("cursor", false)]);
 
     [Fact]
     public void ConsultarMallaTurnos_DeclaraSusCincoParametrosComoOpcionales_CuandoSeInspeccionaLaTool() =>
@@ -742,7 +657,7 @@ public class ComposicionDelServidorTests
         descripcion.Should().Contain("lunes a domingo")
             .And.Contain("sede").And.Contain("etiquetas").And.Contain("codigos de colaborador")
             .And.Contain("cursor")
-            .And.Contain("consultar_programacion").And.Contain("consultar_advertencias_programacion");
+            .And.Contain("consultar_programacion").And.NotContain("consultar_advertencias_programacion");
     }
 
     [Fact]
@@ -754,13 +669,6 @@ public class ComposicionDelServidorTests
 
         descripcion.Should().Contain("borrador").And.Contain("publicar_programacion");
     }
-
-    [Fact]
-    public void ConsultarAdvertenciasProgramacion_TodosSusParametrosSonString_CuandoSeInspeccionaLaTool() =>
-        MetodoDe("consultar_advertencias_programacion").GetParameters()
-            .Where(p => p.GetCustomAttribute<McpToolPropertyAttribute>() is not null)
-            .Select(p => p.ParameterType)
-            .Should().OnlyContain(t => t == typeof(string));
 
     [Fact]
     public void SolicitarProgramacionTurno_DeclaraLaSedeDeProgramacionComoOpcional_CuandoSeInspeccionaLaTool() =>

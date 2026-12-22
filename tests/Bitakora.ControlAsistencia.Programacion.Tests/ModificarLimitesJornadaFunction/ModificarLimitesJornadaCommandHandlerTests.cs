@@ -6,7 +6,6 @@ using Bitakora.ControlAsistencia.Programacion.Infraestructura;
 using Bitakora.ControlAsistencia.Programacion.ModificarLimitesJornadaFunction;
 using Bitakora.ControlAsistencia.Programacion.ModificarLimitesJornadaFunction.CommandHandler;
 using Bitakora.ControlAsistencia.Programacion.Tests.CrearJornadaFunction;
-using Bitakora.ControlAsistencia.PrivateEvents.Programacion;
 using Cosmos.EventSourcing.Abstractions.Commands;
 using Cosmos.EventSourcing.Testing.Utilities;
 
@@ -15,7 +14,7 @@ namespace Bitakora.ControlAsistencia.Programacion.Tests.ModificarLimitesJornadaF
 public class ModificarLimitesJornadaCommandHandlerTests : CommandHandlerAsyncTest<ModificarLimitesJornada>
 {
     protected override ICommandHandlerAsync<ModificarLimitesJornada> Handler =>
-        new ModificarLimitesJornadaCommandHandler(EventStore, _asegurador, _lector, PrivateEventSender);
+        new ModificarLimitesJornadaCommandHandler(EventStore, _asegurador, _lector);
 
     private static readonly Guid JornadaB = Guid.Parse("0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a62");
 
@@ -40,8 +39,6 @@ public class ModificarLimitesJornadaCommandHandlerTests : CommandHandlerAsyncTes
         await WhenAsync(Comando(GuidAggregateId));
         Then(LimitesJornadaModificados.Crear(GuidAggregateId, LimitesJornada.Crear(
             HorasYMinutos.Crear(44, 0), HorasYMinutos.Crear(8, 0), HorasYMinutos.Crear(0, 0), 1)));
-        ThenIsPublishedPrivately(new LimitesDeJornadaActualizados(
-            GuidAggregateId, 2, 44 * 60, 8 * 60, 0, 1));
         And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 44);
     }
 
@@ -51,7 +48,6 @@ public class ModificarLimitesJornadaCommandHandlerTests : CommandHandlerAsyncTes
         Given(Creada(GuidAggregateId));
         await WhenAsync(Comando(GuidAggregateId, horasSemanales: 42));
         Then();
-        ThenIsPublishedPrivately();
         And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 42);
     }
 
@@ -99,65 +95,6 @@ public class ModificarLimitesJornadaCommandHandlerTests : CommandHandlerAsyncTes
             new JornadaDelCatalogo(GuidAggregateId, Limites(42, 9)), new JornadaDelCatalogo(JornadaB, Limites(40, 8)));
         Given(JornadaCreada.Crear(GuidAggregateId, Limites(42, 9)));
         await WhenAsync(new ModificarLimitesJornada(GuidAggregateId, new(42, 0), new(9, 0), new(0, 0), 1));
-        Then();
-        ThenIsPublishedPrivately();
-        And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 42);
-    }
-
-    [Fact]
-    public async Task ModificarLimitesJornada_EmiteLimitesJornadaModificados_CuandoLaOtraConEsosLimitesNoTieneModalidad()
-    {
-        _lector = new FakeLectorLimitesJornada(_asegurador,
-            new JornadaDelCatalogo(GuidAggregateId, Limites(42, 9), ModalidadJornada.Ordinaria),
-            new JornadaDelCatalogo(JornadaB, Limites(40, 8)));
-        Given(JornadaCreada.Crear(GuidAggregateId, Limites(42, 9)),
-            ModalidadDeJornadaAsignada.Crear(GuidAggregateId, ModalidadJornada.Ordinaria));
-        await WhenAsync(Comando(GuidAggregateId, horasSemanales: 40));
-        Then(LimitesJornadaModificados.Crear(GuidAggregateId, Limites(40, 8)));
-        ThenIsPublishedPrivately(new LimitesDeJornadaActualizados(GuidAggregateId, 2, 40 * 60, 8 * 60, 0, 1));
-        And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 40);
-    }
-
-    [Fact]
-    public async Task ModificarLimitesJornada_LanzaReglaDeNegocioDeclinada_CuandoLaOtraTieneMismosLimitesYModalidad()
-    {
-        _lector = new FakeLectorLimitesJornada(_asegurador,
-            new JornadaDelCatalogo(GuidAggregateId, Limites(42, 9), ModalidadJornada.Ordinaria),
-            new JornadaDelCatalogo(JornadaB, Limites(40, 8), ModalidadJornada.Ordinaria));
-        Given(JornadaCreada.Crear(GuidAggregateId, Limites(42, 9)),
-            ModalidadDeJornadaAsignada.Crear(GuidAggregateId, ModalidadJornada.Ordinaria));
-        var act = async () => await WhenAsync(Comando(GuidAggregateId, horasSemanales: 40));
-        var ex = (await act.Should().ThrowExactlyAsync<ReglaDeNegocioDeclinadaException>()).Which;
-        ex.Message.Should().Contain(JornadaB.ToString());
-        Then();
-        And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 42);
-    }
-
-    [Fact]
-    public async Task ModificarLimitesJornada_EmiteLimitesJornadaModificados_CuandoLaOtraConEsosLimitesNoEstaMarcada()
-    {
-        _lector = new FakeLectorLimitesJornada(_asegurador,
-            new JornadaDelCatalogo(GuidAggregateId, Limites(42, 9), DescansoAcumulado: true),
-            new JornadaDelCatalogo(JornadaB, Limites(40, 8)));
-        Given(JornadaCreada.Crear(GuidAggregateId, Limites(42, 9)),
-            DescansoAcumuladoDeJornadaMarcado.Crear(GuidAggregateId));
-        await WhenAsync(Comando(GuidAggregateId, horasSemanales: 40));
-        Then(LimitesJornadaModificados.Crear(GuidAggregateId, Limites(40, 8)));
-        ThenIsPublishedPrivately(new LimitesDeJornadaActualizados(GuidAggregateId, 2, 40 * 60, 8 * 60, 0, 1));
-        And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 40);
-    }
-
-    [Fact]
-    public async Task ModificarLimitesJornada_LanzaReglaDeNegocioDeclinada_CuandoLaOtraTieneMismosLimitesYMarca()
-    {
-        _lector = new FakeLectorLimitesJornada(_asegurador,
-            new JornadaDelCatalogo(GuidAggregateId, Limites(42, 9), DescansoAcumulado: true),
-            new JornadaDelCatalogo(JornadaB, Limites(40, 8), DescansoAcumulado: true));
-        Given(JornadaCreada.Crear(GuidAggregateId, Limites(42, 9)),
-            DescansoAcumuladoDeJornadaMarcado.Crear(GuidAggregateId));
-        var act = async () => await WhenAsync(Comando(GuidAggregateId, horasSemanales: 40));
-        var ex = (await act.Should().ThrowExactlyAsync<ReglaDeNegocioDeclinadaException>()).Which;
-        ex.Message.Should().Contain(JornadaB.ToString());
         Then();
         And<Jornada, int>(j => j.Describir().HorasSemanales.Horas, 42);
     }

@@ -12,7 +12,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("AsignarEtiqueta")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "colaboradores/{id}/etiquetas/{categoria}")]
+        [HttpTrigger(AuthorizationLevel.Function, "put", Route = "colaboradores/{id}/etiquetas/{categoria}")]
         HttpRequest req,
         string id,
         string categoria,
