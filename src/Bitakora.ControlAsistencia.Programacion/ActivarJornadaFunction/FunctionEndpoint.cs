@@ -10,7 +10,7 @@ public class FunctionEndpoint(ICommandRouter commandRouter)
 {
     [Function("ActivarJornada")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "programacion/jornadas/{id}:activar")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "programacion/jornadas/{id}:activar")]
         HttpRequest req,
         string id,
         CancellationToken ct)

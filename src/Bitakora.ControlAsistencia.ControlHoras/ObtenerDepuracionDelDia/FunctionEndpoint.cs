@@ -15,7 +15,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 
     [Function("ObtenerDepuracionDelDia")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "control-horas/depuraciones/{codigoColaborador}/{fecha}")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "control-horas/depuraciones/{codigoColaborador}/{fecha}")]
         HttpRequest req,
         string codigoColaborador,
         string fecha,

@@ -28,7 +28,7 @@ public class FunctionEndpoint(
 
     [Function("ListarLimitesDeJornada")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "programacion/jornadas")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "programacion/jornadas")]
         HttpRequest req,
         CancellationToken ct)
     {

@@ -17,7 +17,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ListarResumenesAsistencia")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "query", Route = "control-horas/resumenes-asistencia")]
+        [HttpTrigger(AuthorizationLevel.Function, "query", Route = "control-horas/resumenes-asistencia")]
         HttpRequest req,
         CancellationToken ct)
     {

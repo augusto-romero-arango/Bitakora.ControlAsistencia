@@ -24,7 +24,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 
     [Function("ListarCategoriasDeEtiquetas")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "colaboradores/etiquetas/categorias")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "colaboradores/etiquetas/categorias")]
         HttpRequest req,
         CancellationToken ct)
     {

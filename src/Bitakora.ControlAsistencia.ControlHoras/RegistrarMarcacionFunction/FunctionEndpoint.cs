@@ -11,7 +11,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("RegistrarMarcacion")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "control-horas/marcaciones")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "control-horas/marcaciones")]
         HttpRequest req,
         CancellationToken ct)
     {
