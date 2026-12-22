@@ -35,18 +35,12 @@ public static class IdentidadEventosProgramacion
         typeof(JornadaPredeterminadaAsignada),
         typeof(JornadaDePlantillaDeTurnosAsignada),
         typeof(JornadaDePlantillaDeTurnosQuitada),
-        typeof(AdvertenciasDePlantillaDeTurnosCalculadas),
         typeof(TurnoDePlantillaDeTurnosSincronizado),
-        typeof(LimitesDeJornadaDePlantillaDeTurnosSincronizados),
         typeof(JornadaDesactivada),
         typeof(JornadaActivada),
         typeof(VentanaDeEntradaModificada),
         typeof(ProgramacionTurnoAgregadaAlBorrador),
         typeof(ProgramacionPublicada),
-        typeof(BorradorDeProgramacionDescartado),
-        typeof(ModalidadDeJornadaAsignada),
-        typeof(ModalidadDeJornadaQuitada),
-        typeof(DescansoAcumuladoDeJornadaMarcado),
-        typeof(DescansoAcumuladoDeJornadaDesmarcado)
+        typeof(BorradorDeProgramacionDescartado)
     ];
 }

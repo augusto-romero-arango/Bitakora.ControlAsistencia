@@ -14,7 +14,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ListarDiasSinProgramar")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "query", Route = "control-horas/dias-sin-programar")]
+        [HttpTrigger(AuthorizationLevel.Function, "query", Route = "control-horas/dias-sin-programar")]
         HttpRequest req,
         CancellationToken ct)
     {

@@ -5,40 +5,48 @@ namespace Bitakora.ControlAsistencia.Mcp.Asistente.Infraestructura;
 
 /// <summary>
 /// Seam de composicion de los HttpClients tipados del servidor (MEF-ADR-0029, MEF-ADR-0047
-/// decision 3). Cada base URL se lee aqui, durante la composicion del host, y no dentro del
-/// delegate de AddHttpClient: ese delegate no corre hasta que alguien resuelve el cliente
-/// tipado, asi que un app setting Api__{Dominio}__BaseUrl ausente fallaria recien en la primera
-/// tool call. Leerla afuera mueve el fallo al ARRANQUE, que es lo que este seam promete.
+/// decision 3). La base URL y la host key de cada dominio se leen aqui, durante la composicion
+/// del host, y no dentro de los delegates de AddHttpClient/AddHttpMessageHandler: esos delegates
+/// no corren hasta que alguien resuelve el cliente tipado, asi que un app setting
+/// Api__{Dominio}__BaseUrl o Api__{Dominio}__FunctionKey ausente fallaria recien en la primera
+/// tool call. Leerlos afuera mueve el fallo al ARRANQUE, que es lo que este seam promete.
 /// </summary>
 public static class ConfiguracionClientesHttp
 {
     public static IServiceCollection ConfigurarClientesHttp(this IServiceCollection services, IConfiguration configuration)
     {
-        var baseUrlProgramacion = LeerBaseUrl(configuration, "Programacion");
-        services.AddHttpClient<ProgramacionApi>(c => c.BaseAddress = baseUrlProgramacion)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
-
-        var baseUrlSedes = LeerBaseUrl(configuration, "Sedes");
-        services.AddHttpClient<SedesApi>(c => c.BaseAddress = baseUrlSedes)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
-
-        var baseUrlColaboradores = LeerBaseUrl(configuration, "Colaboradores");
-        services.AddHttpClient<ColaboradoresApi>(c => c.BaseAddress = baseUrlColaboradores)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
-
-        var baseUrlControlHoras = LeerBaseUrl(configuration, "ControlHoras");
-        services.AddHttpClient<ControlHorasApi>(c => c.BaseAddress = baseUrlControlHoras)
-            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>();
+        AgregarCliente<ProgramacionApi>(services, configuration, "Programacion");
+        AgregarCliente<SedesApi>(services, configuration, "Sedes");
+        AgregarCliente<ColaboradoresApi>(services, configuration, "Colaboradores");
+        AgregarCliente<ControlHorasApi>(services, configuration, "ControlHoras");
 
         return services;
     }
 
-    private static Uri LeerBaseUrl(IConfiguration configuration, string dominio)
+    private static void AgregarCliente<TCliente>(IServiceCollection services, IConfiguration configuration, string dominio)
+        where TCliente : class
     {
-        var clave = $"Api:{dominio}:BaseUrl";
-        var valor = configuration[clave];
-        return string.IsNullOrWhiteSpace(valor)
-            ? throw new InvalidOperationException($"Falta el app setting Api__{dominio}__BaseUrl")
-            : new Uri(valor);
+        var baseUrl = new Uri(LeerSetting(configuration, dominio, "BaseUrl"));
+        var llave = LeerSetting(configuration, dominio, "FunctionKey");
+
+        services.AddHttpClient<TCliente>(c => c.BaseAddress = baseUrl)
+            .AddHttpMessageHandler<PropagadorIdentidadTenantHandler>()
+            .AddHttpMessageHandler(() => new LlaveDeFunctionHandler(llave));
+    }
+
+    private static string LeerSetting(IConfiguration configuration, string dominio, string setting)
+    {
+        var nombre = $"Api__{dominio}__{setting}";
+        var valor = configuration[$"Api:{dominio}:{setting}"];
+        if (string.IsNullOrWhiteSpace(valor))
+            throw new InvalidOperationException($"Falta el app setting {nombre}");
+
+        // App Service entrega el texto literal de una referencia que no pudo resolver (secreto sin
+        // sembrar o sin rol Key Vault Secrets User): sin esta guarda el host arrancaria y mandaria la
+        // referencia como x-functions-key, y mientras los dominios sigan anonimos nadie lo notaria.
+        if (valor.StartsWith("@Microsoft.KeyVault(", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"El app setting {nombre} trae una referencia a Key Vault sin resolver");
+
+        return valor;
     }
 }
