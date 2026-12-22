@@ -166,7 +166,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Restore
         run: dotnet restore ControlAsistencias.slnx
@@ -211,7 +211,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Restore
         run: dotnet restore src/Bitakora.ControlAsistencia.Programacion/ -r linux-x64
@@ -236,7 +236,7 @@ jobs:
       - name: Validar artefacto de publicacion
         run: |
           test -f ./publish/host.json
-          test -f ./publish/functions.metadata
+          test -f ./publish/worker.config.json
           test -f ./publish/Bitakora.ControlAsistencia.Programacion.dll
 
       - name: Azure Authentication
