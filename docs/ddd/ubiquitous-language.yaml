@@ -4,7 +4,10 @@
 # Actualizado por el agente `event-stormer` al cerrar cada sesion de knowledge crunching.
 # Consumido por el agente `planner` antes de crear issues.
 #
-# Ultima actualizacion: 2026-11-16 (sesion planner, refinar #1411 -> retiro de advertencias y modalidades:
+# Ultima actualizacion: 2026-12-22 (correccion tras mergear en orden las field notes de noviembre: terminos
+#   disenados antes del retiro de #1519 y nunca implementados. HISTORICAS: Regla de ley, Periodo de promedio,
+#   Borrador de programacion a evaluar. Tocada: Jornada, periodo de promedio pactado.)
+# Actualizacion previa: 2026-11-16 (sesion planner, refinar #1411 -> retiro de advertencias y modalidades:
 #   se retiran para redisenar la advertencia como hecho de dominio (#1519-#1524). HISTORICAS: Advertencias
 #   de plantilla, Modalidad de jornada, Descanso acumulado, Advertencias de la Jornada, Advertencias de la
 #   programacion semanal. Tocadas: Jornada, Jornada predeterminada, Descanso entre turnos.)
@@ -1004,6 +1007,8 @@ terms:
 
   - name: Borrador de programacion a evaluar
     definition: >
+      HISTORICA (nunca se implemento: #1445 descartado el 2026-11-16 por el retiro de #1519 --
+      CA-ADR-0046 Retirado). Se conserva como registro de lo que se diseno.
       Vista de Programacion con el plan completo de cada dia del Borrador de programacion de un
       colaborador: el turno con sus franjas, descansos, extras, ventana de entrada y sede efectiva, y la
       copia de la Jornada estampada al programar (limites, modalidad, descanso acumulado, techos de ley).
@@ -1436,6 +1441,7 @@ terms:
       UNICIDAD (2026-11-07, refinamiento de #1435): la identidad es limites + modalidad + marca; dos
       Jornadas 36/6, una Ordinaria y otra Turnos sucesivos, conviven (difieren en descanso dominical y
       recargos). Asignar o quitar modalidad o marca que colisione responde 409 (#1436, #1437).
+      HISTORICO, nunca se implemento (#1504, #1507, #1508 y #1509 descartados el 2026-11-16, #1519):
       PERIODO DE PROMEDIO PACTADO (2026-11-10, refinamiento de #1504/#1509, CA-ADR-0046 decision 16 por
       #1507): la Jornada puede declarar el par opcional periodoDePromedioEnDias (8 a 84) +
       diasDescansoPorPeriodo (0 a n-1); con el, las horas semanales son PROMEDIO en cada ventana movil de
@@ -1499,6 +1505,8 @@ terms:
 
   - name: Regla de ley
     definition: >
+      HISTORICA (nunca se implemento: #1492 y #1499 descartados el 2026-11-16 por el retiro de #1519 --
+      CA-ADR-0046 Retirado). Se conserva como registro de lo que se diseno.
       Elemento de la ficha de una Modalidad de jornada: un tipo de regla y un valor entero obligatorio
       (minutos, dias o minuto del dia). "No aplica" = la modalidad no tiene esa regla. Los TIPOS de regla
       son codigo (TopeDiario, MinimoDiario, TechoSemanal; luego DescansoSemanal, topes de extras, franja
@@ -1568,6 +1576,8 @@ terms:
 
   - name: Periodo de promedio
     definition: >
+      HISTORICA (nunca se implemento: #1504 y #1505 descartados el 2026-11-16 por el retiro de #1519 --
+      CA-ADR-0046 Retirado). Se conserva como registro de lo que se diseno.
       Largo, en dias, de la ventana sobre la que una Modalidad de jornada juzga el promedio semanal de
       horas (en Colombia, art. 165 CST: 21 dias, con techo de 42 h por la Ley 2101/2021 art. 5). Es un
       DATO de la modalidad, no de la ley codificada: otra modalidad puede promediar en 14 o en 28 dias sin
