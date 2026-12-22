@@ -30,7 +30,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 
     [Function("ListarDirectorioColaboradores")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "query", Route = "colaboradores/directorio")]
+        [HttpTrigger(AuthorizationLevel.Function, "query", Route = "colaboradores/directorio")]
         HttpRequest req,
         CancellationToken ct)
     {

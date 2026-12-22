@@ -11,7 +11,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ObtenerCuadroDeTurnos")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "programacion/plantillas-turnos/{id}")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "programacion/plantillas-turnos/{id}")]
         HttpRequest req,
         string id,
         CancellationToken ct)

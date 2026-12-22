@@ -15,7 +15,7 @@ public class FunctionEndpoint(IDocumentStore store, ITenantContext tenantContext
 {
     [Function("ObtenerFichaColaborador")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "colaboradores/fichas/{id}")]
+        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "colaboradores/fichas/{id}")]
         HttpRequest req,
         string id,
         CancellationToken ct)

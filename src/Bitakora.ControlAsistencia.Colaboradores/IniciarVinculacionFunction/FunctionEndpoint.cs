@@ -12,7 +12,7 @@ public class FunctionEndpoint(IRequestValidator requestValidator, ICommandRouter
 {
     [Function("IniciarVinculacion")]
     public async Task<IActionResult> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "colaboradores/{id}/vinculaciones")]
+        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "colaboradores/{id}/vinculaciones")]
         HttpRequest req,
         string id,
         CancellationToken ct)
